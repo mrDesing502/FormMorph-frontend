@@ -306,18 +306,23 @@ describe('MEMBERSHIP_REVOKED', () => {
 
   it('se ignora si el token enviado ya no es el actual', async () => {
     const notify = vi.spyOn(toast, 'error');
-    signInExpiring();
+    const old = signInExpiring();
     open();
     await screen.findByText('Clínica Sol');
     const fresh = orgJwt(2, 'u1', 'o2');
     server.use(
-      http.get(`${API}/org`, () => {
+      http.get(`${API}/org`, ({ request }) => {
+        // Al cambiar de organización la pantalla vuelve a pedirla, ya con el token nuevo.
+        if (request.headers.get('authorization') !== `Bearer ${old}`) {
+          return HttpResponse.json({ name: 'Agencia Luna' });
+        }
         sessions.start('org', fresh);
         return apiError(403, 'MEMBERSHIP_REVOKED');
       }),
     );
 
     await act(() => Promise.allSettled([apiRequest(endpoints.getOrg)]));
+    await screen.findByText('Agencia Luna');
 
     expect(sessions.getToken('org')).toBe(fresh);
     expect(notify).not.toHaveBeenCalled();
