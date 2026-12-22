@@ -3,9 +3,6 @@
 Interfaz web de FormMorph: formularios versionados con analíticas para varias organizaciones. Vite · React · TypeScript ·
 Tailwind · shadcn/ui · Vercel. Responder en español, corto y directo.
 
-> **Estado actual:** solo hay documentos. No generar código, instalar dependencias ni crear el proyecto hasta que el
-> usuario lo indique. Borrar este aviso cuando autorice la fase 1.
-
 ## Antes de trabajar
 1. Leer `docs/PLAN.md` y seguir con la primera tarea `- [ ]` pendiente, sin pedir contexto de nuevo.
 2. Si la tarea toca la interfaz, leer `design-system/MASTER.md`.
@@ -56,7 +53,7 @@ tests/            pruebas; e2e/ para Playwright
 - Iconos de Lucide; nunca emojis como iconos.
 - Un error de envío no borra lo que la persona escribió.
 
-## Comandos (existirán desde la tarea 1.1)
+## Comandos
 ```bash
 npm run dev        # http://localhost:5173
 npm run typecheck

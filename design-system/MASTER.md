@@ -26,7 +26,7 @@ Contraste calculado con la fórmula de WCAG: los pares de texto superan 4.5:1; l
 | `muted-foreground` | `#4B635E` | `#9DB8B1` | Texto secundario |
 | `primary` (jade) | `#0B7A6B` | `#3CCFB4` | Acción principal, foco, selección |
 | `on-primary` | `#FFFFFF` | `#04201B` | Texto sobre jade |
-| `primary-hover` | `#096357` | por definir en 1.2 | Hover y presionado |
+| `primary-hover` | `#096357` | `#66DCC6` | Hover y presionado |
 | `accent` (coral) | `#FF7A59` | `#FF8F73` | Publicar, enviar, llamadas destacadas |
 | `on-accent` | `#3B0F06` | `#3B0F06` | Texto sobre coral |
 | `data` (índigo) | `#4F46E5` | `#A5A0FF` | Datos y plataforma |
@@ -53,7 +53,8 @@ pasivos ámbar, promotores jade. Comprobar la diferencia entre tonos para dalton
 ## Espacio, forma y profundidad
 - Espaciado en múltiplos de 4: 4, 8, 12, 16, 24, 32, 48, 64.
 - Radios: 10 en controles, 16 en tarjetas, 24 en bloques destacados y diálogos.
-- Sombras teñidas de jade en tres niveles: reposo, elevado y flotante. En oscuro, superficie más clara en vez de sombra.
+- Sombras teñidas de jade en tres niveles: reposo, elevado y flotante. En oscuro, superficie más clara en vez de sombra:
+  elevada `#152B27` y flotante `#172F2B`.
 - Tarjetas bento de tamaños distintos según la importancia del dato, no por decoración: 4 → 2 → 1 columnas.
 
 ## Movimiento

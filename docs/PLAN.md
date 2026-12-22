@@ -1,6 +1,6 @@
 # FormMorph frontend — Plan de implementación
 
-> **Estado:** documentos aprobados el 2026-12-22. **No se escribe código hasta que el usuario lo indique.**
+> **Estado:** documentos aprobados el 2026-12-22. Fase 1 autorizada por el usuario el mismo día.
 > Una fase por sesión. Al terminar una tarea se marca `[x]` y se anota lo decidido o pendiente en «Bitácora».
 
 **Objetivo:** web en español para tres públicos, con los 50 endpoints de `/v1` accesibles desde la interfaz:
@@ -45,22 +45,22 @@
 - [x] **0.2** Revisión y aprobación del usuario. *La fase 1 espera su orden expresa.*
 
 ## Fase 1 — Base
-- [ ] **1.1 Proyecto.** Vite, TypeScript estricto, ESLint, Tailwind, Vitest y `.env.example` con `VITE_API_URL`.
+- [x] **1.1 Proyecto.** Vite, TypeScript estricto, ESLint, Tailwind, Vitest y `.env.example` con `VITE_API_URL`.
   - Terminado: `npm run check` (tipos, lint, tests y build) en verde.
-- [ ] **1.2 Tokens y tema.** Colores, tipografías locales, radios, sombras y movimiento de `MASTER.md`. Claro y oscuro.
+- [x] **1.2 Tokens y tema.** Colores, tipografías locales, radios, sombras y movimiento de `MASTER.md`. Claro y oscuro.
   - Terminado: ningún color fijo dentro de componentes; el tema cambia sin parpadeo al cargar. Depende de 1.1.
-- [ ] **1.3 Componentes base.** Botón, campo, selector, diálogo, panel lateral, tabla, tabs, avisos, skeleton, estado
+- [x] **1.3 Componentes base.** Botón, campo, selector, diálogo, panel lateral, tabla, tabs, avisos, skeleton, estado
   vacío y estado de error, con galería solo para desarrollo.
   - Terminado: todos con hover, foco, carga, error y deshabilitado; se usan con teclado. Depende de 1.2.
-- [ ] **1.4 Cliente de API.** Registro de endpoints, token, errores `{ error: { code, message, details } }`, paginación
+- [x] **1.4 Cliente de API.** Registro de endpoints, token, errores `{ error: { code, message, details } }`, paginación
   por cursor, `204` y `429`.
   - Terminado: tests con MSW para éxito, 400 con detalles, 401, 403, 404, 409, 410, 429 y sin red. Depende de 1.1.
-- [ ] **1.5 Estructura y navegación.** Layouts público, organización y plataforma; rutas protegidas; menú por rol;
+- [x] **1.5 Estructura y navegación.** Layouts público, organización y plataforma; rutas protegidas; menú por rol;
   barra lateral en escritorio y navegación inferior en móvil; indicador de `/health`.
   - Terminado: un `viewer` no ve acciones de `editor`; sin scroll horizontal a 375 px. Depende de 1.3 y 1.4.
 - [ ] **1.6 CI.** GitHub Actions con tipos, lint, tests, build y `npm audit` en PR y en push a `dev` y `main`.
-  - Adelantado: el workflow ya existe y busca secretos. Los pasos de npm se activan solos cuando haya `package.json`.
-  - Terminado: verlo en verde con el proyecto de la 1.1 y añadir el hook `pre-push`, como en el backend.
+  - Hecho: hook `pre-push` y pasos de npm obligatorios en el workflow. Falta verlo en verde en GitHub, tras el primer push.
+  - Terminado: CI en verde con el proyecto de la 1.1 y hook `pre-push`, como en el backend.
 - [ ] **Control:** revisión del usuario sobre la galería y la navegación.
 
 ## Fase B — Lecturas que faltan en el backend (antes de la fase 2)
@@ -79,6 +79,9 @@ test primero, capas `routes → controller → service → repository` y README 
 - [ ] **B.4 `GET /v1/invites/:token`** (público, con rate limit) → `{ orgName, role, expiresAt }`. No consume la invitación.
   - Terminado: mismos errores que al aceptar (`INVITE_INVALID`, `INVITE_EXPIRED` y organización no activa); el token no
     aparece en logs.
+- [ ] **B.5 Cabeceras visibles por CORS** (propuesta al hacer la 1.4; falta el visto bueno del usuario). `exposedHeaders` con
+  `Retry-After` y `Content-Disposition`; hoy el navegador no puede leer cuánto esperar tras un 429 ni el nombre del CSV.
+  - Terminado: un test comprueba ambas cabeceras en `/v1` y `Retry-After` en `/v1/public`.
 - [ ] **Control:** `npm run check` en verde, revisión de seguridad de B.3 y B.4, y despliegue autorizado por el usuario.
 
 ## Fase 2 — Accesos (5 endpoints)
@@ -197,3 +200,30 @@ test primero, capas `routes → controller → service → repository` y README 
 - **2026-12-22 · Fase 0:** el usuario aprobó sumar las cuatro lecturas del backend en una rama aparte, antes de la fase 2,
   y pidió no generar código hasta que lo indique.
   Aprobó los documentos, incluida la dirección jade y coral de `MASTER.md`, y adelantar el workflow de CI (1.6).
+- **2026-12-22 · 1.1:** proyecto creado en la rama `feat/base`. ESLint 9 (jsx-a11y aún no admite la 10) y TypeScript 6.0
+  (typescript-eslint no admite la 7). Pendiente para la 8.5: definir `VITE_API_URL` en Vercel; sin ella la app no arranca.
+- **2026-12-22 · 1.2:** tokens en `src/styles/tokens.css`, sin la paleta por defecto de Tailwind; un test calcula el contraste
+  y otro prohíbe colores fijos fuera de `src/styles`. `primary-hover` oscuro: `#66DCC6`. Se añadieron dos superficies oscuras
+  que no estaban en `MASTER.md`: elevada `#152B27` y flotante `#172F2B`. `public/theme-init.js` evita el parpadeo sin script
+  inline, para la CSP de la 8.4.
+- **2026-12-22 · 1.4:** `src/api/` y `src/lib/session.ts`. Los 47 endpoints actuales coinciden con el backend.
+  - La sesión vence solo cuando el backend responde 401, no por el reloj del equipo. Red y 5xx se reintentan hasta 2 veces;
+    un 429, una vez y solo si se conoce la espera; las mutaciones, nunca.
+  - `LIMIT_REACHED` llega como 403 (formularios, API keys) y 410 (cupo público): cada pantalla afina el texto por status.
+  - Pendiente: vaciar la caché al cerrar o cambiar de sesión (fase 2), decidir qué hacer con `MEMBERSHIP_REVOKED` (2.6) y
+    `gcTime: 0` al revelar datos (5.5).
+  - Revisión de seguridad sin hallazgos graves. Corregido con test: no se siguen redirecciones, la espera de reintento tiene
+    un tope de 60 s y la sesión vive en memoria si el navegador bloquea `sessionStorage`.
+  - Toda pantalla que lea datos debe pasar su `schema` a `apiRequest`, que es opcional en la firma.
+- **2026-12-22 · 1.3:** componentes en `src/components/` y galería en `/dev/componentes`, que no entra en el build. Animaciones
+  solo con CSS; Motion queda para el «morph». En shadcn `accent` es fondo de hover: aquí es coral, así que se usa `muted`.
+  Con `ErrorSummary` y react-hook-form hay que pasar `shouldFocusError: false` y `submitCount`.
+- **2026-12-22 · 1.5:** rutas en `src/routes/`, con páginas provisionales para lo que falta. Permisos en `src/lib/permissions.ts`,
+  tomados de los `requireRole` del backend. `/dev/sesion` abre sesiones ficticias para revisar la navegación; no entra en el build.
+  - `/app/ajustes` es solo para `owner`. Con B.2 hay que decidir si `editor` y `viewer` pueden verla (6.2).
+  - El login (2.3 y 2.5) debe pasar `?destino=` por `safeDestination` antes de navegar.
+  - El fragmento inicial pesa 158 kB en gzip y también lo descarga `/f/:slug`. Reducirlo en la 4.1 y medirlo en la 8.3.
+- **2026-12-22 · Revisión de la fase 1:** corregidos seis puntos. Los principales: contraste de la pestaña activa al pasar el
+  mouse, foco del resumen de errores en cada envío fallido y `/app/formularios/:id`, que ahora abre `versiones`.
+  Falta para cerrar la fase: CI en verde tras el primer push (1.6) y la revisión del usuario (Control). El «sin scroll
+  horizontal» se comprobó en navegador; se automatizará con Playwright en la 8.1.

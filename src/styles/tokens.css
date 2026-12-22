@@ -1,0 +1,265 @@
+/*
+ * Tokens de design-system/MASTER.md. Es el único lugar con colores, sombras y
+ * curvas escritos a mano. tests/tokens.test.ts comprueba el contraste.
+ */
+
+:root {
+  color-scheme: light;
+
+  --background: #f4faf7;
+  --card: #ffffff;
+  --muted: #e4f1ec;
+  --foreground: #12312d;
+  --muted-foreground: #4b635e;
+  --primary: #0b7a6b;
+  --on-primary: #ffffff;
+  --primary-hover: #096357;
+  --accent: #ff7a59;
+  --on-accent: #3b0f06;
+  --data: #4f46e5;
+  --on-data: #ffffff;
+  --warning: #f5b02e;
+  --on-warning: #3a2503;
+  --destructive: #c62839;
+  --on-destructive: #ffffff;
+  --control-border: #78938c;
+
+  --chart-1: #0b7a6b;
+  --chart-2: #4f46e5;
+  --chart-3: #e4572e;
+  --chart-4: #b7791f;
+
+  --surface-raised: #ffffff;
+  --surface-floating: #ffffff;
+  --elevation-rest: 0 1px 2px rgb(11 122 107 / 0.08), 0 1px 3px rgb(11 122 107 / 0.06);
+  --elevation-raised: 0 4px 8px rgb(11 122 107 / 0.08), 0 8px 24px rgb(11 122 107 / 0.1);
+  --elevation-floating: 0 8px 16px rgb(11 122 107 / 0.1), 0 24px 48px rgb(11 122 107 / 0.16);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0b1a18;
+  --card: #122623;
+  --muted: #1a3430;
+  --foreground: #e6f4ef;
+  --muted-foreground: #9db8b1;
+  --primary: #3ccfb4;
+  --on-primary: #04201b;
+  --primary-hover: #66dcc6;
+  --accent: #ff8f73;
+  --on-accent: #3b0f06;
+  --data: #a5a0ff;
+  --on-data: #0f0d33;
+  --warning: #f5b02e;
+  --on-warning: #3a2503;
+  --destructive: #ff8a94;
+  --on-destructive: #3a060c;
+  --control-border: #66857d;
+
+  --chart-1: #3ccfb4;
+  --chart-2: #a5a0ff;
+  --chart-3: #ff8f73;
+  --chart-4: #f5b02e;
+
+  /* En oscuro la profundidad la da una superficie más clara, no la sombra. */
+  --surface-raised: #152b27;
+  --surface-floating: #172f2b;
+  --elevation-rest: 0 0 #0000;
+  --elevation-raised: 0 0 #0000;
+  --elevation-floating: 0 0 #0000;
+}
+
+/* Alias que esperan los componentes de shadcn/ui. */
+:root,
+.dark {
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-floating);
+  --popover-foreground: var(--foreground);
+  --primary-foreground: var(--on-primary);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--on-accent);
+  --data-foreground: var(--on-data);
+  --warning-foreground: var(--on-warning);
+  --destructive-foreground: var(--on-destructive);
+  --border: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --input: var(--control-border);
+  --ring: var(--primary);
+  /* Hover derivado: aclara el coral y acerca el error al color del texto (sube el contraste). */
+  --accent-hover: color-mix(in srgb, var(--accent) 85%, white);
+  --destructive-hover: color-mix(in srgb, var(--destructive) 85%, var(--foreground));
+  --overlay: rgb(4 20 17 / 0.6);
+}
+
+/* Sin paleta ni escalas por defecto: solo existe lo del sistema de diseño. */
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.15;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.15;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 1.15;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 1.15;
+
+  /* Controles 10, tarjetas 16, destacados y diálogos 24. */
+  --radius-sm: 0.625rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-control: 0.625rem;
+  --radius-card: 1rem;
+  --radius-block: 1.5rem;
+
+  --transition-duration-fast: 150ms;
+  --transition-duration-menu: 200ms;
+  --transition-duration-menu-exit: 140ms;
+  --transition-duration-dialog: 260ms;
+  --transition-duration-question: 280ms;
+  --transition-duration-morph: 300ms;
+
+  --ease-soft-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring-soft: cubic-bezier(0.34, 1.2, 0.64, 1);
+
+  /* Entradas y salidas: solo transform y opacity, con las duraciones de MASTER.md. */
+  --animate-fade-in: fade-in var(--transition-duration-menu) var(--ease-soft-out);
+  --animate-fade-out: fade-out var(--transition-duration-menu-exit) var(--ease-soft-out) forwards;
+  --animate-menu-in: menu-in var(--transition-duration-menu) var(--ease-soft-out);
+  --animate-menu-out: fade-out var(--transition-duration-menu-exit) var(--ease-soft-out) forwards;
+  --animate-dialog-in: dialog-in var(--transition-duration-dialog) var(--ease-spring);
+  --animate-dialog-out: dialog-out var(--transition-duration-menu-exit) var(--ease-soft-out) forwards;
+  --animate-sheet-up-in: sheet-up-in var(--transition-duration-dialog) var(--ease-spring);
+  --animate-sheet-up-out: sheet-up-out var(--transition-duration-menu-exit) var(--ease-soft-out) forwards;
+  --animate-sheet-right-in: sheet-right-in var(--transition-duration-dialog) var(--ease-spring);
+  --animate-sheet-right-out: sheet-right-out var(--transition-duration-menu-exit) var(--ease-soft-out) forwards;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes sheet-up-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes sheet-up-out {
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes sheet-right-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes sheet-right-out {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-on-accent: var(--on-accent);
+  --color-data: var(--data);
+  --color-data-foreground: var(--data-foreground);
+  --color-on-data: var(--on-data);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-on-destructive: var(--on-destructive);
+  --color-control-border: var(--control-border);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-accent-hover: var(--accent-hover);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-overlay: var(--overlay);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+
+  --shadow-rest: var(--elevation-rest);
+  --shadow-raised: var(--elevation-raised);
+  --shadow-floating: var(--elevation-floating);
+}
+
+/* Profundidad completa: superficie (oscuro) más sombra (claro). */
+@utility elevation-rest {
+  background-color: var(--card);
+  box-shadow: var(--elevation-rest);
+}
+
+@utility elevation-raised {
+  background-color: var(--surface-raised);
+  box-shadow: var(--elevation-raised);
+}
+
+@utility elevation-floating {
+  background-color: var(--surface-floating);
+  box-shadow: var(--elevation-floating);
+}

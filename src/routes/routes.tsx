@@ -1,0 +1,122 @@
+import { lazy, Suspense } from 'react';
+import { Navigate, type RouteObject } from 'react-router';
+import type { Capability } from '@/lib/permissions';
+import { NotFound } from '@/routes/not-found';
+import { PlaceholderPage } from '@/routes/placeholder-page';
+import { RequireCapability } from '@/routes/require-capability';
+import { RootLayout } from '@/routes/root-layout';
+import { RouteError } from '@/routes/route-error';
+
+const Loading = () => (
+  <p role="status" className="p-4">
+    Cargando…
+  </p>
+);
+
+function page(path: string, title: string, capability?: Capability): RouteObject {
+  return {
+    path,
+    handle: { title },
+    element: capability ? (
+      <RequireCapability capability={capability}>
+        <PlaceholderPage />
+      </RequireCapability>
+    ) : (
+      <PlaceholderPage />
+    ),
+  };
+}
+
+/** Un fallo en una pantalla no tumba la estructura que la rodea. */
+const guarded = (children: RouteObject[]): RouteObject[] => [
+  { ErrorBoundary: RouteError, children },
+];
+
+// Solo en desarrollo: en el build la condición es falsa y nada de esto se empaqueta.
+function devRoutes(): RouteObject[] {
+  if (!import.meta.env.DEV) return [];
+  const Gallery = lazy(() => import('@/routes/dev/gallery'));
+  const SessionPage = lazy(() => import('@/routes/dev/session-page'));
+  return [
+    {
+      path: '/dev/componentes',
+      handle: { title: 'Componentes' },
+      element: (
+        <Suspense fallback={<Loading />}>
+          <Gallery />
+        </Suspense>
+      ),
+    },
+    {
+      path: '/dev/sesion',
+      handle: { title: 'Sesión de prueba' },
+      element: (
+        <Suspense fallback={<Loading />}>
+          <SessionPage />
+        </Suspense>
+      ),
+    },
+  ];
+}
+
+/** Cada área se descarga aparte: `/f/:slug` no trae código del panel. */
+export const routes: RouteObject[] = [
+  {
+    Component: RootLayout,
+    ErrorBoundary: RouteError,
+    HydrateFallback: Loading,
+    children: [
+      {
+        lazy: () => import('@/routes/public/layout'),
+        children: guarded([
+          page('/', 'FormMorph'),
+          page('/solicitar', 'Solicitar acceso'),
+          page('/login', 'Entrar'),
+          page('/invites/:token', 'Invitación'),
+          page('/f/:slug', 'Formulario'),
+          page('/plataforma/login', 'Entrar a la plataforma'),
+          { path: '*', handle: { title: 'Página no encontrada' }, element: <NotFound /> },
+        ]),
+      },
+      {
+        path: '/app',
+        lazy: () => import('@/routes/org/layout'),
+        children: guarded([
+          { index: true, handle: { title: 'Inicio' }, element: <PlaceholderPage /> },
+          page('formularios', 'Formularios', 'forms.read'),
+          {
+            path: 'formularios/:id',
+            lazy: () => import('@/routes/org/form-layout'),
+            children: [
+              // Todos los roles pueden ver las versiones.
+              { index: true, element: <Navigate to="versiones" replace /> },
+              page('editar', 'Editar formulario', 'forms.write'),
+              page('versiones', 'Versiones', 'forms.read'),
+              page('analisis', 'Análisis', 'analytics.read'),
+              page('respuestas', 'Respuestas', 'responses.read'),
+              page('compartir', 'Compartir', 'forms.read'),
+              page('ajustes', 'Ajustes del formulario', 'forms.write'),
+            ],
+          },
+          page('respuestas/:id', 'Respuesta', 'responses.read'),
+          page('plantillas', 'Plantillas', 'templates.read'),
+          page('segmentos', 'Segmentos', 'segments.read'),
+          page('miembros', 'Miembros', 'members.read'),
+          page('api-keys', 'API keys', 'apikeys.manage'),
+          page('ajustes', 'Ajustes', 'org.settings'),
+        ]),
+      },
+      {
+        path: '/plataforma',
+        lazy: () => import('@/routes/platform/layout'),
+        children: guarded([
+          { index: true, handle: { title: 'Panel' }, element: <PlaceholderPage /> },
+          page('organizaciones', 'Organizaciones'),
+          page('plantillas', 'Plantillas'),
+          page('api-keys', 'API keys'),
+        ]),
+      },
+      ...devRoutes(),
+    ],
+  },
+];
