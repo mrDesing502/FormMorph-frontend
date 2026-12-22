@@ -98,22 +98,22 @@ test primero, capas `routes → controller → service → repository` y README 
 - [ ] **Control:** los tres roles y el superadmin entran y ven solo su menú.
 
 ## Fase 3 — Formularios (11 endpoints)
-- [ ] **3.1 Lista y creación.** `GET /forms` · `POST /forms`
+- [x] **3.1 Lista y creación.** `GET /forms` · `POST /forms`
   - Terminado: carga por cursor, estado vacío y aviso de `LIMIT_REACHED` con el máximo de formularios.
-- [ ] **3.2 Plantillas.** `GET /templates` · `POST /templates/:id/clone`
+- [x] **3.2 Plantillas.** `GET /templates` · `POST /templates/:id/clone`
   - Terminado: filtro por industria, vista previa y clonado que abre el editor.
-- [ ] **3.3 Editor: estructura.** `GET /forms/:id` · `PUT /forms/:id/draft`
+- [x] **3.3 Editor: estructura.** `GET /forms/:id` · `PUT /forms/:id/draft`
   - Terminado: añadir, duplicar, borrar con deshacer y ordenar (también con teclado); autoguardado con estado visible.
-- [ ] **3.4 Editor: propiedades** de los 11 tipos: texto corto, texto largo, email, teléfono, fecha, sí/no, NPS, opción
+- [x] **3.4 Editor: propiedades** de los 11 tipos: texto corto, texto largo, email, teléfono, fecha, sí/no, NPS, opción
   única, opción múltiple, número y escala.
   - Terminado: `fieldKey` se genera solo y no cambia al editar la pregunta; validación igual a la del backend.
-- [ ] **3.5 Editor: condiciones** `visibleIf` y `requiredIf`, con grupos «todas» y «alguna».
+- [x] **3.5 Editor: condiciones** `visibleIf` y `requiredIf`, con grupos «todas» y «alguna».
   - Terminado: solo ofrece campos anteriores y operadores compatibles; al reordenar avisa si rompe una condición.
-- [ ] **3.6 Vista previa** en móvil y escritorio. Aquí nacen el renderizador y el evaluador de condiciones que usa la fase 4.
-- [ ] **3.7 Ajustes, publicar y archivar.** `PATCH /forms/:id` · `POST /forms/:id/publish` · `POST /forms/:id/archive`
+- [x] **3.6 Vista previa** en móvil y escritorio. Aquí nacen el renderizador y el evaluador de condiciones que usa la fase 4.
+- [x] **3.7 Ajustes, publicar y archivar.** `PATCH /forms/:id` · `POST /forms/:id/publish` · `POST /forms/:id/archive`
   - Terminado: título, anónimo, cierre, cupo y texto de consentimiento; confirma antes de archivar, porque no se puede
     deshacer; trata `NO_FIELDS`, `ANONYMOUS_SENSITIVE_FIELD` y `VERSION_CONFLICT`.
-- [ ] **3.8 Versiones.** `GET /forms/:id/versions` · `GET /forms/:id/versions/:v`
+- [x] **3.8 Versiones.** `GET /forms/:id/versions` · `GET /forms/:id/versions/:v`
   - Terminado: línea de tiempo y diferencias entre dos versiones.
 - [ ] **Control:** crear, publicar, editar y volver a publicar genera la v2 sin cambiar la v1.
 
@@ -247,3 +247,17 @@ test primero, capas `routes → controller → service → repository` y README 
   - Revisión de seguridad sin hallazgos graves. Corregido con test: tras aceptar una invitación, «Entrar» no reutiliza la sesión
     de otra organización, y volver a la pestaña no cambia el éxito por «no es válida».
   - Revisión visual a 375, 768 y 1440 px sin fallos. Sin probar: lector de pantalla, zoom al 200 % y movimiento reducido (8.2).
+- **2026-12-22 · Fase 3:** 3.1 a 3.8 hechas en `feat/formularios`, creada desde `dev`. `npm run check` en verde con 569 pruebas y
+  recorrido en navegador contra un servidor falso, incluido el del Control: publicar la v2 no cambia la v1. Falta repetirlo con el
+  backend real y la revisión del usuario.
+  - Base compartida en `src/lib/`: `form-schema`, `conditions` y `answers` replican el backend. Renderizador único en
+    `components/questions`, vista previa en `components/form-preview` y condiciones en `components/conditions`.
+  - `fieldKey` es la cabecera del CSV: sale del primer texto que se escribe, con un sufijo aleatorio para no repetir la de una
+    pregunta borrada, y queda fija antes de publicar.
+  - El autoguardado solo envía borradores válidos; lo que está a medias cuenta como «por corregir» e impide publicar. Una condición
+    que pide una opción borrada también, aunque el backend la aceptaría.
+  - El consentimiento vive en el borrador: se edita en Ajustes y se aplica al volver a publicar.
+  - Falta en la API: un endpoint que liste industrias. El filtro solo ofrece las de las plantillas ya cargadas.
+  - Para la 4.1: usar `QuestionField`; un número a medias se emite como texto para que se marque inválida.
+  - Para la 5.6: `ConditionBuilder` funciona sin `memory`; poner `key` por cada filtro.
+  - Sin probar: lector de pantalla, movimiento reducido, arrastre táctil, Safari y Firefox (8.1 y 8.2).

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 import type { Capability } from '@/lib/permissions';
 import { NotFound } from '@/routes/not-found';
@@ -24,6 +24,29 @@ function page(path: string, title: string, capability?: Capability): RouteObject
     ) : (
       <PlaceholderPage />
     ),
+  };
+}
+
+/** Pantalla que se descarga al entrar, con la misma guarda que las demás. */
+function lazyPage(
+  path: string,
+  title: string,
+  load: () => Promise<{ Component: ComponentType }>,
+  capability: Capability,
+): RouteObject {
+  return {
+    path,
+    handle: { title },
+    lazy: async () => {
+      const { Component } = await load();
+      return {
+        Component: () => (
+          <RequireCapability capability={capability}>
+            <Component />
+          </RequireCapability>
+        ),
+      };
+    },
   };
 }
 
@@ -103,23 +126,48 @@ export const routes: RouteObject[] = [
         lazy: () => import('@/routes/org/layout'),
         children: guarded([
           { index: true, handle: { title: 'Inicio' }, element: <PlaceholderPage /> },
-          page('formularios', 'Formularios', 'forms.read'),
+          lazyPage(
+            'formularios',
+            'Formularios',
+            () => import('@/features/forms/list-page'),
+            'forms.read',
+          ),
           {
             path: 'formularios/:id',
             lazy: () => import('@/routes/org/form-layout'),
             children: [
               // Todos los roles pueden ver las versiones.
               { index: true, element: <Navigate to="versiones" replace /> },
-              page('editar', 'Editar formulario', 'forms.write'),
-              page('versiones', 'Versiones', 'forms.read'),
+              lazyPage(
+                'editar',
+                'Editar formulario',
+                () => import('@/features/forms/editor/editor-page'),
+                'forms.write',
+              ),
+              lazyPage(
+                'versiones',
+                'Versiones',
+                () => import('@/features/forms/versions/versions-page'),
+                'forms.read',
+              ),
               page('analisis', 'Análisis', 'analytics.read'),
               page('respuestas', 'Respuestas', 'responses.read'),
               page('compartir', 'Compartir', 'forms.read'),
-              page('ajustes', 'Ajustes del formulario', 'forms.write'),
+              lazyPage(
+                'ajustes',
+                'Ajustes del formulario',
+                () => import('@/features/forms/settings/settings-page'),
+                'forms.write',
+              ),
             ],
           },
           page('respuestas/:id', 'Respuesta', 'responses.read'),
-          page('plantillas', 'Plantillas', 'templates.read'),
+          lazyPage(
+            'plantillas',
+            'Plantillas',
+            () => import('@/features/templates/templates-page'),
+            'templates.read',
+          ),
           page('segmentos', 'Segmentos', 'segments.read'),
           page('miembros', 'Miembros', 'members.read'),
           page('api-keys', 'API keys', 'apikeys.manage'),

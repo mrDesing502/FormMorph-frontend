@@ -164,6 +164,11 @@ describe('cierre de sesión y caché', () => {
 describe('estructura', () => {
   it('cambia el título y lleva el foco al contenido al navegar', async () => {
     signIn('owner');
+    server.use(
+      http.get('http://api.test/v1/templates', () =>
+        HttpResponse.json({ items: [], nextCursor: null }),
+      ),
+    );
     const { router } = renderAt('/app');
     await heading('Inicio');
     expect(document.title).toBe('Inicio · FormMorph');
