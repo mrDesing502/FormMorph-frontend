@@ -58,8 +58,8 @@
 - [x] **1.5 Estructura y navegación.** Layouts público, organización y plataforma; rutas protegidas; menú por rol;
   barra lateral en escritorio y navegación inferior en móvil; indicador de `/health`.
   - Terminado: un `viewer` no ve acciones de `editor`; sin scroll horizontal a 375 px. Depende de 1.3 y 1.4.
-- [ ] **1.6 CI.** GitHub Actions con tipos, lint, tests, build y `npm audit` en PR y en push a `dev` y `main`.
-  - Hecho: hook `pre-push` y pasos de npm obligatorios en el workflow. Falta verlo en verde en GitHub, tras el primer push.
+- [x] **1.6 CI.** GitHub Actions con tipos, lint, tests, build y `npm audit` en PR y en push a `dev` y `main`.
+  - Hecho: hook `pre-push` y pasos de npm obligatorios en el workflow. En verde en GitHub en el PR #3.
   - Terminado: CI en verde con el proyecto de la 1.1 y hook `pre-push`, como en el backend.
 - [ ] **Control:** revisión del usuario sobre la galería y la navegación.
 
@@ -225,5 +225,5 @@ test primero, capas `routes → controller → service → repository` y README 
   - El fragmento inicial pesa 158 kB en gzip y también lo descarga `/f/:slug`. Reducirlo en la 4.1 y medirlo en la 8.3.
 - **2026-12-22 · Revisión de la fase 1:** corregidos seis puntos. Los principales: contraste de la pestaña activa al pasar el
   mouse, foco del resumen de errores en cada envío fallido y `/app/formularios/:id`, que ahora abre `versiones`.
-  Falta para cerrar la fase: CI en verde tras el primer push (1.6) y la revisión del usuario (Control). El «sin scroll
+  CI en verde en el PR #3. Falta para cerrar la fase la revisión del usuario (Control). El «sin scroll
   horizontal» se comprobó en navegador; se automatizará con Playwright en la 8.1.
