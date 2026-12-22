@@ -1,6 +1,6 @@
 /**
  * Registro de los 50 endpoints de `/v1`. Las pantallas los usan como `endpoints.<nombre>`
- * (el test de uso busca ese texto). `pendingBackend`: aún no existe en el backend (fase B).
+ * (el test de uso busca ese texto).
  */
 export type SessionScope = 'org' | 'platform';
 export type EndpointScope = 'public' | SessionScope;
@@ -12,7 +12,6 @@ export interface Endpoint<Path extends string = string> {
   readonly path: Path;
   readonly scope: EndpointScope;
   readonly phase: Phase;
-  readonly pendingBackend?: true;
 }
 
 export type PathParam<Path extends string> = Path extends `${string}:${infer Rest}`
@@ -26,16 +25,15 @@ function define<const Path extends string>(
   path: Path,
   scope: EndpointScope,
   phase: Phase,
-  pending?: 'pending',
 ): Endpoint<Path> {
-  return { method, path, scope, phase, ...(pending ? { pendingBackend: true } : {}) };
+  return { method, path, scope, phase };
 }
 
 export const endpoints = {
   // F2 · Accesos
   createOrgRequest: define('POST', '/org-requests', 'public', 'F2'),
   orgLogin: define('POST', '/auth/login', 'public', 'F2'),
-  getInvite: define('GET', '/invites/:token', 'public', 'F2', 'pending'),
+  getInvite: define('GET', '/invites/:token', 'public', 'F2'),
   acceptInvite: define('POST', '/invites/:token/accept', 'public', 'F2'),
   platformLogin: define('POST', '/platform/auth/login', 'public', 'F2'),
 
@@ -70,7 +68,7 @@ export const endpoints = {
   listMembers: define('GET', '/members', 'org', 'F6'),
   inviteMember: define('POST', '/members/invites', 'org', 'F6'),
   removeMember: define('DELETE', '/members/:userId', 'org', 'F6'),
-  getOrg: define('GET', '/org', 'org', 'F6', 'pending'),
+  getOrg: define('GET', '/org', 'org', 'F6'),
   updateOrgSettings: define('PATCH', '/org/settings', 'org', 'F6'),
   eraseResponses: define('POST', '/responses/erase', 'org', 'F6'),
   listApiKeys: define('GET', '/api-keys', 'org', 'F6'),
@@ -86,7 +84,7 @@ export const endpoints = {
   reactivateOrg: define('POST', '/platform/orgs/:id/reactivate', 'platform', 'F7'),
   updateOrgLimits: define('PATCH', '/platform/orgs/:id/limits', 'platform', 'F7'),
   createOwnerInvite: define('POST', '/platform/orgs/:id/owner-invite', 'platform', 'F7'),
-  listPlatformTemplates: define('GET', '/platform/templates', 'platform', 'F7', 'pending'),
+  listPlatformTemplates: define('GET', '/platform/templates', 'platform', 'F7'),
   createTemplate: define('POST', '/platform/templates', 'platform', 'F7'),
   updateTemplate: define('PUT', '/platform/templates/:id', 'platform', 'F7'),
   deleteTemplate: define('DELETE', '/platform/templates/:id', 'platform', 'F7'),

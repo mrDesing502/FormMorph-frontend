@@ -54,11 +54,7 @@ describe('guardas', () => {
 
     act(() => sessions.expire('org', sessions.getToken('org') ?? ''));
 
-    expect(screen.getByText('Tu sesión venció')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Volver a entrar' })).toHaveAttribute(
-      'href',
-      '/login?destino=%2Fapp%2Fformularios',
-    );
+    expect(screen.getByRole('dialog', { name: 'Tu sesión venció' })).toBeInTheDocument();
     expect(title).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/app/formularios');
   });

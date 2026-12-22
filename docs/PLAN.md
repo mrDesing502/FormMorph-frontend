@@ -67,33 +67,33 @@
 Repo `FormMorph-backend`, rama `feat/frontend-reads` creada desde `dev`, con PR a `dev`. Sigue el `CLAUDE.md` de ese repo:
 test primero, capas `routes → controller → service → repository` y README actualizado. Ningún cambio rompe lo que ya existe.
 
-- [ ] **B.1 `GET /v1/platform/templates`** (token de plataforma). Igual que `GET /v1/templates`: `industry?`, `limit`,
+- [x] **B.1 `GET /v1/platform/templates`** (token de plataforma). Igual que `GET /v1/templates`: `industry?`, `limit`,
   `cursor` → `{ items, nextCursor }`.
   - Terminado: el superadmin lista; un token de organización recibe 401.
-- [ ] **B.2 `GET /v1/org`** (`owner`, `editor`, `viewer`) → `{ id, orgName, industry, limits, retentionDays }`, con
+- [x] **B.2 `GET /v1/org`** (`owner`, `editor`, `viewer`) → `{ id, orgName, industry, limits, retentionDays }`, con
   `retentionDays: null` si no está configurado.
   - Terminado: nunca salen la DEK, `kekVersion` ni los datos de contacto; cada organización ve solo la suya.
-- [ ] **B.3 Nombres en `ORG_REQUIRED`.** El 400 de `POST /v1/auth/login` añade `orgs: [{ id, name }]` a `details` y
+- [x] **B.3 Nombres en `ORG_REQUIRED`.** El 400 de `POST /v1/auth/login` añade `orgs: [{ id, name }]` a `details` y
   conserva `orgIds`.
   - Terminado: los nombres solo aparecen si la contraseña es correcta.
-- [ ] **B.4 `GET /v1/invites/:token`** (público, con rate limit) → `{ orgName, role, expiresAt }`. No consume la invitación.
+- [x] **B.4 `GET /v1/invites/:token`** (público, con rate limit) → `{ orgName, role, expiresAt }`. No consume la invitación.
   - Terminado: mismos errores que al aceptar (`INVITE_INVALID`, `INVITE_EXPIRED` y organización no activa); el token no
     aparece en logs.
-- [ ] **B.5 Cabeceras visibles por CORS** (propuesta al hacer la 1.4; falta el visto bueno del usuario). `exposedHeaders` con
+- [x] **B.5 Cabeceras visibles por CORS** (propuesta al hacer la 1.4; aprobada por el usuario). `exposedHeaders` con
   `Retry-After` y `Content-Disposition`; hoy el navegador no puede leer cuánto esperar tras un 429 ni el nombre del CSV.
   - Terminado: un test comprueba ambas cabeceras en `/v1` y `Retry-After` en `/v1/public`.
 - [ ] **Control:** `npm run check` en verde, revisión de seguridad de B.3 y B.4, y despliegue autorizado por el usuario.
 
 ## Fase 2 — Accesos (5 endpoints)
-- [ ] **2.1 Landing** en `/`: qué es, casos por industria y demostración del «morph». Lleva a solicitar acceso.
-- [ ] **2.2 Solicitar organización.** `POST /org-requests`
+- [x] **2.1 Landing** en `/`: qué es, casos por industria y demostración del «morph». Lleva a solicitar acceso.
+- [x] **2.2 Solicitar organización.** `POST /org-requests`
   - Terminado: confirma que queda pendiente de aprobación; trata `ORG_REQUEST_PENDING` y el límite de 5 por hora.
-- [ ] **2.3 Login de organización.** `POST /auth/login`
+- [x] **2.3 Login de organización.** `POST /auth/login`
   - Terminado: con varias organizaciones muestra sus nombres; trata `ORG_SUSPENDED`, `ORG_NOT_ACTIVE` y 429.
-- [ ] **2.4 Aceptar invitación.** `GET /invites/:token` · `POST /invites/:token/accept`
+- [x] **2.4 Aceptar invitación.** `GET /invites/:token` · `POST /invites/:token/accept`
   - Terminado: muestra organización y rol; sirve para cuentas nuevas y existentes; distingue vencida de inválida.
-- [ ] **2.5 Login de superadmin.** `POST /platform/auth/login`, con código TOTP de 6 dígitos que se puede pegar.
-- [ ] **2.6 Reingreso.** Modal al vencer el token.
+- [x] **2.5 Login de superadmin.** `POST /platform/auth/login`, con código TOTP de 6 dígitos que se puede pegar.
+- [x] **2.6 Reingreso.** Modal al vencer el token.
   - Terminado: un test vence la sesión a mitad de una edición y no se pierde nada.
 - [ ] **Control:** los tres roles y el superadmin entran y ven solo su menú.
 
@@ -227,3 +227,23 @@ test primero, capas `routes → controller → service → repository` y README 
   mouse, foco del resumen de errores en cada envío fallido y `/app/formularios/:id`, que ahora abre `versiones`.
   CI en verde en el PR #3. Falta para cerrar la fase la revisión del usuario (Control). El «sin scroll
   horizontal» se comprobó en navegador; se automatizará con Playwright en la 8.1.
+- **2026-12-22 · Fase B:** B.1 a B.5 hechas en `feat/frontend-reads` del backend, con PR a `dev`. `npm run check` en verde y revisión
+  de seguridad apta. Falta: fusionar el PR y desplegar.
+  - `GET /invites/:token`: 20 por minuto por IP. Usada o inexistente, 410 `INVITE_INVALID`; vencida, 410 `INVITE_EXPIRED`;
+    organización suspendida o no activa, 403.
+  - `ORG_REQUIRED` también lista organizaciones suspendidas: el error de estado llega al elegirlas (2.3).
+  - `GET /org` valida solo el token, como los demás GET: un miembro eliminado sigue leyendo hasta 15 min.
+  - Al empezar la fase 2, declarar en `src/api/endpoints.ts` los tres endpoints nuevos (47 → 50).
+- **2026-12-22 · Fase 2:** 2.1 a 2.6 hechas en `feat/accesos`, creada desde `dev`. `npm run check` en verde con 312 pruebas,
+  todas con respuestas simuladas. Los 50 endpoints están en `endpoints.ts`, ya sin la marca `pendingBackend`.
+  - Para el Control hace falta desplegar el backend: `GET /invites/:token` y `GET /org` dan 404 en producción hasta fusionar el
+    PR #36 (`dev` → `main`).
+  - Reingreso: se acepta solo la misma cuenta y organización; se repiten las consultas fallidas, nunca las mutaciones. El
+    editor (3.3) debe volver a guardar por su cuenta tras reingresar.
+  - `MEMBERSHIP_REVOKED` cierra la sesión de organización y avisa una sola vez: reingresar no serviría.
+  - Aceptar una invitación no abre sesión, porque la API no devuelve token: lleva a `/login`.
+  - La API no tiene recuperación de contraseña: no se ofrece. Falta decidir si se agrega al backend.
+  - El «morph» de la landing usa CSS, no Motion. Los errores de formulario comunes están en `src/lib/form-errors.ts`.
+  - Revisión de seguridad sin hallazgos graves. Corregido con test: tras aceptar una invitación, «Entrar» no reutiliza la sesión
+    de otra organización, y volver a la pestaña no cambia el éxito por «no es válida».
+  - Revisión visual a 375, 768 y 1440 px sin fallos. Sin probar: lector de pantalla, zoom al 200 % y movimiento reducido (8.2).

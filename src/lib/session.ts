@@ -38,6 +38,7 @@ function decode<S extends SessionScope>(scope: S, token: string): Claims[S] | un
 }
 
 const listeners = new Set<() => void>();
+const revokedListeners = new Set<() => void>();
 const expiredTokens = new Map<SessionScope, string>();
 // `useSyncExternalStore` exige la misma referencia mientras nada cambie.
 const snapshots = new Map<SessionScope, { key: string; value: Session }>();
@@ -91,6 +92,11 @@ function get<S extends SessionScope>(scope: S): Session<S> {
 export const sessions = {
   get,
 
+  /** Los datos de un token sin guardarlo, para comprobar de quién es. */
+  peek<S extends SessionScope>(scope: S, token: string): Claims[S] | undefined {
+    return decode(scope, token);
+  },
+
   getToken(scope: SessionScope): string | undefined {
     return get(scope).status === 'none' ? undefined : read(scope);
   },
@@ -118,6 +124,23 @@ export const sessions = {
     expiredTokens.delete(scope);
     snapshots.delete(scope);
     notify();
+  },
+
+  /**
+   * La persona ya no pertenece a la organización: reingresar no sirve. Cierra la sesión y avisa,
+   * salvo que el token enviado ya no sea el actual.
+   */
+  revoke(token: string): void {
+    if (read('org') !== token) return;
+    sessions.clear('org');
+    revokedListeners.forEach((listener) => listener());
+  },
+
+  onRevoke(listener: () => void): () => void {
+    revokedListeners.add(listener);
+    return () => {
+      revokedListeners.delete(listener);
+    };
   },
 
   subscribe(listener: () => void): () => void {
