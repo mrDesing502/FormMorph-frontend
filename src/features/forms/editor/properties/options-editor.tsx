@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useId, useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { useId, useLayoutEffect, useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { MAX_OPTIONS, MAX_TEXT } from '@/lib/form-schema';
@@ -30,7 +30,8 @@ export function OptionsEditor({ options, readOnly, onChange, onRemove }: Options
   const full = total >= MAX_OPTIONS;
   const indexes = options.map((_, i) => i);
 
-  useEffect(() => {
+  // `useLayoutEffect`: un efecto pasivo pendiente de otro render gastaría la petición antes de tiempo.
+  useLayoutEffect(() => {
     if (!focus.current) return;
     const element = document.getElementById(focus.current);
     focus.current = null;

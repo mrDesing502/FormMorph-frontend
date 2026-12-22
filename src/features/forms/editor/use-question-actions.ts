@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Dispatch, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type RefObject } from 'react';
 import { toast } from 'sonner';
 import { validateFields, type FieldDef, type FieldType } from '@/lib/form-schema';
 import {
@@ -68,7 +68,8 @@ export function useQuestionActions(
   const toasts = useRef(new Set<string | number>());
   const [panelUndo, setPanelUndo] = useState<PanelUndo | null>(null);
 
-  useEffect(() => {
+  // `useLayoutEffect`: un efecto pasivo pendiente de otro render gastaría la petición antes de tiempo.
+  useLayoutEffect(() => {
     const target = focus.current;
     const root = canvas.current;
     if (!target || !root) return;

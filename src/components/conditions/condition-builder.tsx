@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import type { Condition, FieldDef } from '@/lib/form-schema';
 import { addRuleId, BuilderContext, questionId, type BuilderState } from './builder-context';
@@ -107,7 +107,8 @@ export function ConditionBuilder({
   }, [incomplete]);
 
   const focusId = useRef<string | undefined>(undefined);
-  useEffect(() => {
+  // `useLayoutEffect`: un efecto pasivo pendiente de otro render gastaría la petición antes de tiempo.
+  useLayoutEffect(() => {
     if (!focusId.current) return;
     document.getElementById(focusId.current)?.focus();
     focusId.current = undefined;

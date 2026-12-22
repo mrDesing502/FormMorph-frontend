@@ -247,7 +247,7 @@ test primero, capas `routes → controller → service → repository` y README 
   - Revisión de seguridad sin hallazgos graves. Corregido con test: tras aceptar una invitación, «Entrar» no reutiliza la sesión
     de otra organización, y volver a la pestaña no cambia el éxito por «no es válida».
   - Revisión visual a 375, 768 y 1440 px sin fallos. Sin probar: lector de pantalla, zoom al 200 % y movimiento reducido (8.2).
-- **2026-12-22 · Fase 3:** 3.1 a 3.8 hechas en `feat/formularios`, creada desde `dev`. `npm run check` en verde con 568 pruebas y
+- **2026-12-22 · Fase 3:** 3.1 a 3.8 hechas en `feat/formularios`, creada desde `dev`. `npm run check` en verde con 569 pruebas y
   recorrido en navegador contra un servidor falso, incluido el del Control: publicar la v2 no cambia la v1. Falta repetirlo con el
   backend real y la revisión del usuario.
   - Base compartida en `src/lib/`: `form-schema`, `conditions` y `answers` replican el backend. Renderizador único en
