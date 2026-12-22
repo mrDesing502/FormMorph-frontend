@@ -1,0 +1,199 @@
+# FormMorph frontend — Plan de implementación
+
+> **Estado:** documentos aprobados el 2026-12-22. **No se escribe código hasta que el usuario lo indique.**
+> Una fase por sesión. Al terminar una tarea se marca `[x]` y se anota lo decidido o pendiente en «Bitácora».
+
+**Objetivo:** web en español para tres públicos, con los 50 endpoints de `/v1` accesibles desde la interfaz:
+- quien **responde** un formulario por link o QR, sobre todo en el móvil y sin cuenta;
+- el **equipo** de cada organización (clínicas, agencias, soporte, RR. HH.): `owner`, `editor`, `viewer`;
+- el **superadmin** de la plataforma.
+
+**Mercado:** solo Guatemala. Fechas en `es-GT`, zona `America/Guatemala`.
+
+**Documentos relacionados**
+- Reglas del proyecto: `CLAUDE.md` · Reparto de agentes: `AGENTS.md`
+- Diseño visual: `design-system/MASTER.md`
+- Backend: `~/Desktop/FormMorph-backend` (spec en `docs/superpowers/specs/2026-12-21-formmorph-backend-design.md`)
+- API en producción: `https://formmorph-backend.vercel.app`
+
+## Decisiones de arquitectura
+- **Vite + React + TypeScript**, sin Next.js: la API es un servicio aparte y casi todo está tras un login. El backend ya
+  usa `http://localhost:5173` como URL local del frontend.
+- **Librerías:** Tailwind, shadcn/ui, React Router, TanStack Query, React Hook Form, Zod, Motion, dnd-kit, Recharts,
+  Lucide, un generador de QR, Vitest, Testing Library, MSW y Playwright.
+- **`/v1` se llama directo desde el navegador**, sin pasar por un proxy de Vercel. El backend limita por IP con un solo
+  salto de confianza: con un proxy, todos los visitantes compartirían el mismo límite.
+- **`/health` sí va por proxy** (Vite en local, rewrite en Vercel), porque el backend no le pone cabeceras CORS.
+- **Sesión:** JWT de 15 min sin refresh, en `sessionStorage`. Las sesiones de organización y de plataforma van separadas.
+  Al vencer se abre un modal de reingreso; la pantalla y los cambios sin guardar no se pierden.
+- **El rol se lee del JWT solo para mostrar u ocultar.** Quien autoriza es siempre el backend.
+- **Validación:** esquemas Zod propios que replican los del backend. Los `code` de error se traducen en un único mapa.
+- **Registro de endpoints:** `src/api/endpoints.ts` lista los 50. Un test falla si alguno no lo usa ninguna pantalla.
+
+## Mapa de rutas
+- Públicas: `/` · `/solicitar` · `/login` · `/invites/:token` · `/f/:slug` · `/plataforma/login`
+- Organización: `/app` · `/app/formularios` · `/app/formularios/:id/(editar|versiones|analisis|respuestas|compartir|ajustes)` ·
+  `/app/respuestas/:id` · `/app/plantillas` · `/app/segmentos` · `/app/miembros` · `/app/api-keys` · `/app/ajustes`
+- Plataforma: `/plataforma` · `/plataforma/organizaciones` · `/plataforma/plantillas` · `/plataforma/api-keys`
+
+`/invites/:token` no se puede renombrar: el backend genera los links con esa ruta.
+
+---
+
+## Fase 0 — Documentos
+- [x] **0.1** `docs/PLAN.md`, `CLAUDE.md`, `AGENTS.md` y `design-system/MASTER.md`.
+- [x] **0.2** Revisión y aprobación del usuario. *La fase 1 espera su orden expresa.*
+
+## Fase 1 — Base
+- [ ] **1.1 Proyecto.** Vite, TypeScript estricto, ESLint, Tailwind, Vitest y `.env.example` con `VITE_API_URL`.
+  - Terminado: `npm run check` (tipos, lint, tests y build) en verde.
+- [ ] **1.2 Tokens y tema.** Colores, tipografías locales, radios, sombras y movimiento de `MASTER.md`. Claro y oscuro.
+  - Terminado: ningún color fijo dentro de componentes; el tema cambia sin parpadeo al cargar. Depende de 1.1.
+- [ ] **1.3 Componentes base.** Botón, campo, selector, diálogo, panel lateral, tabla, tabs, avisos, skeleton, estado
+  vacío y estado de error, con galería solo para desarrollo.
+  - Terminado: todos con hover, foco, carga, error y deshabilitado; se usan con teclado. Depende de 1.2.
+- [ ] **1.4 Cliente de API.** Registro de endpoints, token, errores `{ error: { code, message, details } }`, paginación
+  por cursor, `204` y `429`.
+  - Terminado: tests con MSW para éxito, 400 con detalles, 401, 403, 404, 409, 410, 429 y sin red. Depende de 1.1.
+- [ ] **1.5 Estructura y navegación.** Layouts público, organización y plataforma; rutas protegidas; menú por rol;
+  barra lateral en escritorio y navegación inferior en móvil; indicador de `/health`.
+  - Terminado: un `viewer` no ve acciones de `editor`; sin scroll horizontal a 375 px. Depende de 1.3 y 1.4.
+- [ ] **1.6 CI.** GitHub Actions con tipos, lint, tests, build y `npm audit` en PR y en push a `dev` y `main`.
+  - Adelantado: el workflow ya existe y busca secretos. Los pasos de npm se activan solos cuando haya `package.json`.
+  - Terminado: verlo en verde con el proyecto de la 1.1 y añadir el hook `pre-push`, como en el backend.
+- [ ] **Control:** revisión del usuario sobre la galería y la navegación.
+
+## Fase B — Lecturas que faltan en el backend (antes de la fase 2)
+Repo `FormMorph-backend`, rama `feat/frontend-reads` creada desde `dev`, con PR a `dev`. Sigue el `CLAUDE.md` de ese repo:
+test primero, capas `routes → controller → service → repository` y README actualizado. Ningún cambio rompe lo que ya existe.
+
+- [ ] **B.1 `GET /v1/platform/templates`** (token de plataforma). Igual que `GET /v1/templates`: `industry?`, `limit`,
+  `cursor` → `{ items, nextCursor }`.
+  - Terminado: el superadmin lista; un token de organización recibe 401.
+- [ ] **B.2 `GET /v1/org`** (`owner`, `editor`, `viewer`) → `{ id, orgName, industry, limits, retentionDays }`, con
+  `retentionDays: null` si no está configurado.
+  - Terminado: nunca salen la DEK, `kekVersion` ni los datos de contacto; cada organización ve solo la suya.
+- [ ] **B.3 Nombres en `ORG_REQUIRED`.** El 400 de `POST /v1/auth/login` añade `orgs: [{ id, name }]` a `details` y
+  conserva `orgIds`.
+  - Terminado: los nombres solo aparecen si la contraseña es correcta.
+- [ ] **B.4 `GET /v1/invites/:token`** (público, con rate limit) → `{ orgName, role, expiresAt }`. No consume la invitación.
+  - Terminado: mismos errores que al aceptar (`INVITE_INVALID`, `INVITE_EXPIRED` y organización no activa); el token no
+    aparece en logs.
+- [ ] **Control:** `npm run check` en verde, revisión de seguridad de B.3 y B.4, y despliegue autorizado por el usuario.
+
+## Fase 2 — Accesos (5 endpoints)
+- [ ] **2.1 Landing** en `/`: qué es, casos por industria y demostración del «morph». Lleva a solicitar acceso.
+- [ ] **2.2 Solicitar organización.** `POST /org-requests`
+  - Terminado: confirma que queda pendiente de aprobación; trata `ORG_REQUEST_PENDING` y el límite de 5 por hora.
+- [ ] **2.3 Login de organización.** `POST /auth/login`
+  - Terminado: con varias organizaciones muestra sus nombres; trata `ORG_SUSPENDED`, `ORG_NOT_ACTIVE` y 429.
+- [ ] **2.4 Aceptar invitación.** `GET /invites/:token` · `POST /invites/:token/accept`
+  - Terminado: muestra organización y rol; sirve para cuentas nuevas y existentes; distingue vencida de inválida.
+- [ ] **2.5 Login de superadmin.** `POST /platform/auth/login`, con código TOTP de 6 dígitos que se puede pegar.
+- [ ] **2.6 Reingreso.** Modal al vencer el token.
+  - Terminado: un test vence la sesión a mitad de una edición y no se pierde nada.
+- [ ] **Control:** los tres roles y el superadmin entran y ven solo su menú.
+
+## Fase 3 — Formularios (11 endpoints)
+- [ ] **3.1 Lista y creación.** `GET /forms` · `POST /forms`
+  - Terminado: carga por cursor, estado vacío y aviso de `LIMIT_REACHED` con el máximo de formularios.
+- [ ] **3.2 Plantillas.** `GET /templates` · `POST /templates/:id/clone`
+  - Terminado: filtro por industria, vista previa y clonado que abre el editor.
+- [ ] **3.3 Editor: estructura.** `GET /forms/:id` · `PUT /forms/:id/draft`
+  - Terminado: añadir, duplicar, borrar con deshacer y ordenar (también con teclado); autoguardado con estado visible.
+- [ ] **3.4 Editor: propiedades** de los 11 tipos: texto corto, texto largo, email, teléfono, fecha, sí/no, NPS, opción
+  única, opción múltiple, número y escala.
+  - Terminado: `fieldKey` se genera solo y no cambia al editar la pregunta; validación igual a la del backend.
+- [ ] **3.5 Editor: condiciones** `visibleIf` y `requiredIf`, con grupos «todas» y «alguna».
+  - Terminado: solo ofrece campos anteriores y operadores compatibles; al reordenar avisa si rompe una condición.
+- [ ] **3.6 Vista previa** en móvil y escritorio. Aquí nacen el renderizador y el evaluador de condiciones que usa la fase 4.
+- [ ] **3.7 Ajustes, publicar y archivar.** `PATCH /forms/:id` · `POST /forms/:id/publish` · `POST /forms/:id/archive`
+  - Terminado: título, anónimo, cierre, cupo y texto de consentimiento; confirma antes de archivar, porque no se puede
+    deshacer; trata `NO_FIELDS`, `ANONYMOUS_SENSITIVE_FIELD` y `VERSION_CONFLICT`.
+- [ ] **3.8 Versiones.** `GET /forms/:id/versions` · `GET /forms/:id/versions/:v`
+  - Terminado: línea de tiempo y diferencias entre dos versiones.
+- [ ] **Control:** crear, publicar, editar y volver a publicar genera la v2 sin cambiar la v1.
+
+## Fase 4 — Formulario público (2 endpoints)
+- [ ] **4.1 Responder.** `GET /public/forms/:slug`: paso a paso, progreso, lógica condicional, teclado y táctil.
+  - Terminado: se completa a 375 px; no carga el código del panel de administración.
+- [ ] **4.2 Consentimiento y envío.** `POST /public/forms/:slug/responses`
+  - Terminado: consentimiento de datos y de marketing separados y sin marcar; envía la versión mostrada; un error del
+    servidor lleva al campo sin borrar respuestas; incluye el honeypot `website`, oculto también a lectores de pantalla.
+- [ ] **4.3 Estados finales:** gracias, cerrado, cupo lleno, organización suspendida, no existe y sin conexión.
+- [ ] **4.4 Compartir.** Link, QR descargable (PNG y SVG) y texto para WhatsApp.
+- [ ] **Control:** envío real desde un teléfono escaneando el QR.
+
+## Fase 5 — Análisis (8 endpoints)
+- [ ] **5.1 Estadísticas.** `GET /forms/:id/stats`: total, tendencia, opciones, promedio, NPS y tasa de respuesta.
+  - Terminado: filtros por versión, fechas y día o semana guardados en la URL; cada gráfica tiene su tabla.
+- [ ] **5.2 Formularios anónimos.** Explica los grupos ocultos (`suppressed` y opciones ausentes).
+  - Terminado: nunca muestra «0» donde el dato real es «oculto por privacidad».
+- [ ] **5.3 Comparar versiones.** `GET /forms/:id/stats/compare`, con un máximo de 10 versiones.
+- [ ] **5.4 Respuestas.** `GET /forms/:id/responses` · `GET /responses/:id`
+  - Terminado: filtros, posibles duplicados marcados y etiquetas según la versión de cada respuesta.
+- [ ] **5.5 Revelar datos sensibles.** `GET /responses/:id?reveal=true`, solo `owner` y `editor`.
+  - Terminado: avisa de que queda registrado; el dato no se guarda en caché y desaparece al salir.
+- [ ] **5.6 Segmentos.** `POST /forms/:id/segments/preview` · `POST /segments` · `GET /segments`
+  - Terminado: reutiliza el constructor de condiciones y actualiza el conteo mientras se edita.
+- [ ] **5.7 Exportar contactos.** `POST /forms/:id/exports/contacts`
+  - Terminado: explica que solo salen quienes aceptaron marketing; añade BOM para que Excel respete los acentos; trata
+    `EXPORT_TOO_LARGE` y `ANONYMOUS_FORM`.
+- [ ] **5.8 Inicio `/app`.** Resumen de formularios, tendencia y accesos rápidos con los endpoints anteriores.
+- [ ] **Control:** las cifras coinciden con la API para un formulario normal y otro anónimo.
+
+## Fase 6 — Organización (9 endpoints)
+- [ ] **6.1 Miembros.** `GET /members` · `POST /members/invites` · `DELETE /members/:userId`
+  - Terminado: link de invitación para copiar con su vencimiento de 72 h; trata `LAST_OWNER`.
+- [ ] **6.2 Ajustes.** `GET /org` · `PATCH /org/settings`
+  - Terminado: muestra nombre, límites y retención actual; confirma antes de activar un borrado automático.
+- [ ] **6.3 Derecho al olvido.** `POST /responses/erase`, solo `owner`.
+  - Terminado: hay que volver a escribir el email o teléfono para confirmar; informa cuántas respuestas se borraron.
+- [ ] **6.4 API keys.** `GET /api-keys` · `POST /api-keys` · `DELETE /api-keys/:id`
+  - Terminado: la clave se muestra una sola vez y no se guarda; los permisos se explican en lenguaje sencillo.
+- [ ] **6.5 Guía de conexión a `/mcp`** con la configuración lista para copiar.
+- [ ] **Control:** `owner`, `editor` y `viewer` ven solo lo permitido.
+
+## Fase 7 — Plataforma (15 endpoints)
+- [ ] **7.1 Panel.** `GET /platform/stats`: estados, respuestas por día, inactivas y cerca del límite.
+- [ ] **7.2 Aprobaciones.** `GET /platform/orgs` · `POST /platform/orgs/:id/approve` · `POST /platform/orgs/:id/reject`
+  - Terminado: al aprobar entrega el link del owner para copiar; rechazar exige un motivo.
+- [ ] **7.3 Gestión.** `POST …/suspend` · `POST …/reactivate` · `PATCH …/limits` · `POST …/owner-invite`
+  - Terminado: solo aparecen las acciones válidas para cada estado; trata `INVALID_ORG_STATUS` y `OWNER_ALREADY_EXISTS`.
+- [ ] **7.4 Plantillas.** `GET`, `POST /platform/templates` · `PUT`, `DELETE /platform/templates/:id`
+  - Terminado: reutiliza el editor de la fase 3. Depende de B.1.
+- [ ] **7.5 API keys de plataforma.** `GET`, `POST /platform/api-keys` · `DELETE /platform/api-keys/:id`
+- [ ] **Control:** solicitud → aprobación → link del owner → primer login, de punta a punta.
+
+## Fase 8 — Calidad y publicación
+- [ ] **8.1 Playwright** con los cuatro recorridos de control, contra un backend de prueba y nunca contra producción.
+- [ ] **8.2 Accesibilidad.** WCAG 2.2 AA, teclado, lector de pantalla y movimiento reducido.
+- [ ] **8.3 Rendimiento.** LCP < 2.5 s, INP < 200 ms y CLS < 0.1; prioridad para `/f/:slug`.
+- [ ] **8.4 Seguridad.** CSP y cabeceras, `noindex` en rutas privadas y de invitación, y ningún secreto en el bundle.
+- [ ] **8.5 Publicación en Vercel**, con autorización del usuario. En el backend: `APP_URL` y `CORS_ORIGINS` con el dominio final.
+- [ ] **Control:** prueba completa en producción aprobada por el usuario.
+
+---
+
+## Cobertura
+- Endpoints actuales de `/v1`: 47. Con B.1, B.2 y B.4: **50**. B.3 amplía uno existente.
+- Por fase: 5 (F2) + 11 (F3) + 2 (F4) + 8 (F5) + 9 (F6) + 15 (F7) = 50. En F5, `GET /responses/:id` cuenta una vez, con o
+  sin `reveal`.
+- Fuera de `/v1`: `/health` (indicador de estado), `/mcp` (guía 6.5), `/` (informativo, sin pantalla) y
+  `/api/cron/purge` (**excluido**: usa un secreto del servidor que no puede llegar al navegador).
+
+## Riesgos
+- **Sesión de 15 min:** molesta en ediciones largas. Se mitiga con autoguardado y reingreso; un refresh token en el
+  backend sería otra decisión.
+- **Reglas duplicadas** (condiciones y validación): el frontend puede desviarse del backend. Se mitiga con casos de prueba
+  tomados de los tests del backend.
+- **Dos personas editando el mismo borrador:** el backend guarda el último cambio sin avisar. Queda como limitación conocida.
+- **Exceso de animación:** solo se anima lo que explica un cambio; se mide en un móvil de gama media.
+
+## Preguntas abiertas
+- ¿Qué dominio tendrá el frontend? Hace falta para la 8.5.
+
+## Bitácora
+- **2026-12-22 · Fase 0:** el usuario aprobó sumar las cuatro lecturas del backend en una rama aparte, antes de la fase 2,
+  y pidió no generar código hasta que lo indique.
+  Aprobó los documentos, incluida la dirección jade y coral de `MASTER.md`, y adelantar el workflow de CI (1.6).
