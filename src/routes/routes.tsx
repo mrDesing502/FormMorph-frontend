@@ -69,12 +69,32 @@ export const routes: RouteObject[] = [
       {
         lazy: () => import('@/routes/public/layout'),
         children: guarded([
-          page('/', 'FormMorph'),
-          page('/solicitar', 'Solicitar acceso'),
-          page('/login', 'Entrar'),
-          page('/invites/:token', 'Invitación'),
+          {
+            path: '/',
+            handle: { title: 'FormMorph' },
+            lazy: () => import('@/features/landing/landing-page'),
+          },
+          {
+            path: '/solicitar',
+            handle: { title: 'Solicitar acceso' },
+            lazy: () => import('@/features/auth/org-request-page'),
+          },
+          {
+            path: '/login',
+            handle: { title: 'Entrar' },
+            lazy: () => import('@/features/auth/org-login-page'),
+          },
+          {
+            path: '/invites/:token',
+            handle: { title: 'Invitación' },
+            lazy: () => import('@/features/auth/invite-page'),
+          },
           page('/f/:slug', 'Formulario'),
-          page('/plataforma/login', 'Entrar a la plataforma'),
+          {
+            path: '/plataforma/login',
+            handle: { title: 'Entrar a la plataforma' },
+            lazy: () => import('@/features/auth/platform-login-page'),
+          },
           { path: '*', handle: { title: 'Página no encontrada' }, element: <NotFound /> },
         ]),
       },

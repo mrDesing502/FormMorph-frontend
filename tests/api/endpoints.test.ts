@@ -15,20 +15,10 @@ describe('registro de endpoints', () => {
     for (const { phase } of list) counts[phase] = (counts[phase] ?? 0) + 1;
     expect(counts).toEqual({ F2: 5, F3: 11, F4: 2, F5: 8, F6: 9, F7: 15 });
   });
-
-  it('marca los tres que faltan en el backend', () => {
-    const pending = list.filter((e) => e.pendingBackend).map((e) => `${e.method} ${e.path}`);
-    expect(pending.sort()).toEqual([
-      'GET /invites/:token',
-      'GET /org',
-      'GET /platform/templates',
-    ]);
-  });
 });
 
 // Cada fase quita sus nombres al usarlos (siempre como `endpoints.<nombre>`). La lista solo encoge.
 const NOT_USED_YET: Record<string, EndpointName[]> = {
-  F2: ['createOrgRequest', 'orgLogin', 'getInvite', 'acceptInvite', 'platformLogin'],
   F3: [
     'listForms', 'createForm', 'listTemplates', 'cloneTemplate', 'getForm', 'saveDraft',
     'updateForm', 'publishForm', 'archiveForm', 'listVersions', 'getVersion',

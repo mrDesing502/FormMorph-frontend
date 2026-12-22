@@ -95,7 +95,11 @@ async function send(
   if (response.ok) return { status: response.status, text };
   // Solo vence la sesión cuyo token se envió: un login fallido no manda ninguno.
   if (response.status === 401 && scope !== 'public' && token) sessions.expire(scope, token);
-  throw toApiError(response, text);
+  const error = toApiError(response, text);
+  if (scope === 'org' && token && error instanceof ApiError && error.code === 'MEMBERSHIP_REVOKED') {
+    sessions.revoke(token);
+  }
+  throw error;
 }
 
 /** Petición JSON a `/v1`. Un 204 devuelve `undefined`. */

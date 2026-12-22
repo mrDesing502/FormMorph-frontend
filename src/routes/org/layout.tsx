@@ -3,7 +3,7 @@ import { useCan } from '@/components/use-can';
 import { useSession } from '@/components/use-session';
 import { SessionShell } from '@/routes/session-shell';
 
-const ROLE_LABEL = { owner: 'Dueño', editor: 'Editor', viewer: 'Solo lectura' };
+const ROLE_LABEL = { owner: 'Propietario', editor: 'Editor', viewer: 'Solo lectura' };
 
 export function Component() {
   const session = useSession('org');

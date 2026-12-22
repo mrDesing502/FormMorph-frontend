@@ -1,5 +1,6 @@
 import { Link, Outlet, useMatch } from 'react-router';
 import { ThemeButton } from '@/components/navigation/theme-button';
+import { cn } from '@/lib/cn';
 
 const LINK_CLASS =
   'inline-flex min-h-11 items-center rounded-control px-3 text-sm font-semibold hover:bg-muted';
@@ -7,6 +8,8 @@ const LINK_CLASS =
 export function Component() {
   // Quien responde un formulario no necesita los enlaces del equipo.
   const answering = useMatch('/f/:slug');
+  // La portada usa dos columnas: necesita más ancho que los formularios.
+  const home = useMatch('/');
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -35,7 +38,10 @@ export function Component() {
       <main
         id="contenido"
         tabIndex={-1}
-        className="mx-auto w-full max-w-4xl min-w-0 flex-1 p-4 outline-none md:p-8"
+        className={cn(
+          'mx-auto w-full min-w-0 flex-1 p-4 outline-none md:p-8',
+          home ? 'max-w-6xl' : 'max-w-4xl',
+        )}
       >
         <Outlet />
       </main>
