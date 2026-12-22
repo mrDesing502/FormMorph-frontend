@@ -3,8 +3,6 @@
 La sesión principal (Opus) planifica, reparte y revisa, pero no implementa. Cada tarea de `docs/PLAN.md` va a **un**
 subagente. **Nunca usar Fable ni `critico-fable`.**
 
-> No lanzar agentes que escriban código hasta que el usuario autorice la fase 1.
-
 ## Qué agente para qué
 
 | Trabajo | Agente | Modelo · esfuerzo |

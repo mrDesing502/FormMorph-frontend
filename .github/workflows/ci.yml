@@ -39,34 +39,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Hasta la tarea 1.1 no hay proyecto que comprobar. Con package.json, todos los pasos son obligatorios.
-      - name: ¿Existe el proyecto?
-        id: project
-        run: |
-          if [ -f package.json ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Sin package.json: se omiten typecheck, lint, tests y build."
-          fi
-
       - uses: actions/setup-node@v7
-        if: steps.project.outputs.exists == 'true'
         with:
           node-version: 24
           cache: npm
 
       - run: npm ci
-        if: steps.project.outputs.exists == 'true'
       - run: npm run typecheck
-        if: steps.project.outputs.exists == 'true'
       - run: npm run lint
-        if: steps.project.outputs.exists == 'true'
       - run: npx vitest run --reporter=dot
-        if: steps.project.outputs.exists == 'true'
       - run: npm run build
-        if: steps.project.outputs.exists == 'true'
 
       - name: Auditoría de dependencias (altas y críticas)
-        if: steps.project.outputs.exists == 'true'
         run: npm audit --omit=dev --audit-level=high

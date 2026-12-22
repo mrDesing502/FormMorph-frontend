@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/health", "destination": "https://formmorph-backend.vercel.app/health" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
