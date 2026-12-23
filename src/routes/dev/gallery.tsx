@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { ActionsDemo } from '@/routes/dev/actions-demo';
+import { ChartsDemo } from '@/routes/dev/charts-demo';
 import { DataDemo } from '@/routes/dev/data-demo';
 import { FieldsDemo } from '@/routes/dev/fields-demo';
 import { OverlaysDemo } from '@/routes/dev/overlays-demo';
@@ -19,6 +20,7 @@ export default function Gallery() {
       <FieldsDemo />
       <OverlaysDemo />
       <DataDemo />
+      <ChartsDemo />
     </main>
   );
 }

@@ -69,7 +69,7 @@ function toApiError(response: Response, text: string): Error {
 async function send(
   endpoint: Endpoint,
   { params, query = {}, body, signal }: LooseOptions,
-): Promise<{ status: number; text: string }> {
+): Promise<{ status: number; text: string; disposition: string | null }> {
   const url = new URL(`${env.VITE_API_URL}/v1${buildPath(endpoint.path, params)}`);
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined) url.searchParams.set(key, String(value));
@@ -92,7 +92,10 @@ async function send(
     cache: 'no-store',
   });
 
-  if (response.ok) return { status: response.status, text };
+  if (response.ok) {
+    const disposition = response.headers.get('Content-Disposition');
+    return { status: response.status, text, disposition };
+  }
   // Solo vence la sesión cuyo token se envió: un login fallido no manda ninguno.
   if (response.status === 401 && scope !== 'public' && token) sessions.expire(scope, token);
   const error = toApiError(response, text);
@@ -119,4 +122,13 @@ export async function apiRequestText<Path extends string>(
   ...[options]: Args<Path, unknown>
 ): Promise<string> {
   return (await send(endpoint, options ?? {})).text;
+}
+
+/** Un archivo de texto con su `Content-Disposition` (`null` si no vino o CORS no la expone). */
+export async function apiRequestFile<Path extends string>(
+  endpoint: Endpoint<Path>,
+  ...[options]: Args<Path, unknown>
+): Promise<{ text: string; disposition: string | null }> {
+  const { text, disposition } = await send(endpoint, options ?? {});
+  return { text, disposition };
 }

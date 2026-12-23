@@ -20,3 +20,13 @@ function format(formatter: Intl.DateTimeFormat, iso: string): string {
 
 export const formatDate = (iso: string) => format(dateFormat, iso);
 export const formatDateTime = (iso: string) => format(dateTimeFormat, iso);
+
+// Un día sin hora se lee y se escribe en UTC: con otra zona se correría al anterior.
+const dayFormat = new Intl.DateTimeFormat('es-GT', { ...options, timeZone: 'UTC' });
+
+/** `YYYY-MM-DD` → fecha legible. `—` si no existe. */
+export function formatDay(day: string): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  const exists = !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === day;
+  return exists ? dayFormat.format(date) : '—';
+}

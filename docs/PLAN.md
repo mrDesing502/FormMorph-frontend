@@ -128,21 +128,21 @@ test primero, capas `routes → controller → service → repository` y README 
 - [ ] **Control:** envío real desde un teléfono escaneando el QR.
 
 ## Fase 5 — Análisis (8 endpoints)
-- [ ] **5.1 Estadísticas.** `GET /forms/:id/stats`: total, tendencia, opciones, promedio, NPS y tasa de respuesta.
+- [x] **5.1 Estadísticas.** `GET /forms/:id/stats`: total, tendencia, opciones, promedio, NPS y tasa de respuesta.
   - Terminado: filtros por versión, fechas y día o semana guardados en la URL; cada gráfica tiene su tabla.
-- [ ] **5.2 Formularios anónimos.** Explica los grupos ocultos (`suppressed` y opciones ausentes).
+- [x] **5.2 Formularios anónimos.** Explica los grupos ocultos (`suppressed` y opciones ausentes).
   - Terminado: nunca muestra «0» donde el dato real es «oculto por privacidad».
-- [ ] **5.3 Comparar versiones.** `GET /forms/:id/stats/compare`, con un máximo de 10 versiones.
-- [ ] **5.4 Respuestas.** `GET /forms/:id/responses` · `GET /responses/:id`
+- [x] **5.3 Comparar versiones.** `GET /forms/:id/stats/compare`, con un máximo de 10 versiones.
+- [x] **5.4 Respuestas.** `GET /forms/:id/responses` · `GET /responses/:id`
   - Terminado: filtros, posibles duplicados marcados y etiquetas según la versión de cada respuesta.
-- [ ] **5.5 Revelar datos sensibles.** `GET /responses/:id?reveal=true`, solo `owner` y `editor`.
+- [x] **5.5 Revelar datos sensibles.** `GET /responses/:id?reveal=true`, solo `owner` y `editor`.
   - Terminado: avisa de que queda registrado; el dato no se guarda en caché y desaparece al salir.
-- [ ] **5.6 Segmentos.** `POST /forms/:id/segments/preview` · `POST /segments` · `GET /segments`
+- [x] **5.6 Segmentos.** `POST /forms/:id/segments/preview` · `POST /segments` · `GET /segments`
   - Terminado: reutiliza el constructor de condiciones y actualiza el conteo mientras se edita.
-- [ ] **5.7 Exportar contactos.** `POST /forms/:id/exports/contacts`
+- [x] **5.7 Exportar contactos.** `POST /forms/:id/exports/contacts`
   - Terminado: explica que solo salen quienes aceptaron marketing; añade BOM para que Excel respete los acentos; trata
     `EXPORT_TOO_LARGE` y `ANONYMOUS_FORM`.
-- [ ] **5.8 Inicio `/app`.** Resumen de formularios, tendencia y accesos rápidos con los endpoints anteriores.
+- [x] **5.8 Inicio `/app`.** Resumen de formularios, tendencia y accesos rápidos con los endpoints anteriores.
 - [ ] **Control:** las cifras coinciden con la API para un formulario normal y otro anónimo.
 
 ## Fase 6 — Organización (9 endpoints)
@@ -272,3 +272,26 @@ test primero, capas `routes → controller → service → repository` y README 
   - Si un formulario publicado se archiva o cierra, Compartir avisa pero conserva el link y el QR.
   - Falta en la API: `GET /public/forms/:slug` no trae el nombre de la organización; quien responde no ve quién pide sus datos.
   - Sin probar: teléfono real (gesto atrás, escaneo del QR), descargas del QR y lector de pantalla.
+- **2026-12-22 · Fase 5, decisiones previas** (rama `feat/analisis`, creada desde `dev`):
+  - Lo que usan varias features vive fuera de ellas: lecturas en `src/api/{forms,stats,segments}.ts`, esquema en `src/lib/stats.ts`,
+    gráficas en `src/components/charts` y la ficha de cada pregunta en `src/components/stats`.
+  - En anónimos, lo que falta (`suppressed`, pregunta, opción, rango o día) se muestra como «oculto por privacidad». Una opción ausente
+    puede tener de 0 a 4 respuestas: no se distingue y se dice así. Nunca se deduce restando del total.
+  - Los filtros de fecha son días de Guatemala. La API agrupa la tendencia por día UTC: el día cambia a las 6:00 p. m. y la pantalla lo avisa.
+  - Exportar vive en «Respuestas»; un segmento enlaza allí con `?segmento=<id>`.
+  - El inicio pide las estadísticas de pocos formularios recientes: la API no tiene un resumen de toda la organización.
+- **2026-12-22 · Fase 5:** 5.1 a 5.8 hechas en `feat/analisis`. `npm run check` en verde y revisión en Chromium con API simulada a 375, 768,
+  1024 y 1440 px. Falta el Control: comparar las cifras con la API real en un formulario normal y otro anónimo.
+  - **Por decidir en el backend, privacidad:** `GET /forms/:id/responses` entrega una por una las respuestas anónimas aunque haya menos de 5,
+    lo que anula la supresión de las estadísticas. Además, una única opción oculta se puede deducir restando del total.
+  - Falta en la API: agrupar la tendencia por día de Guatemala, un resumen de toda la organización, exportar por fechas, y editar o borrar
+    segmentos. En anónimos tampoco dice si el último rango numérico visible es el último real: se rotula sin afirmarlo.
+  - Producción: `GET /v1/org` responde 404 aunque los PR #35 y #36 están fusionados. Desplegar antes de la fase 6.
+  - Lo revelado vive solo en estado local y se borra al salir, ocultar, esconder la pestaña o vencer la sesión. Cada revelado o
+    exportación queda auditado: sin reintentos automáticos. El CSV tampoco pasa por la caché de TanStack Query.
+  - El inicio pide 4 estadísticas como máximo al cargar, y una más si se elige otro formulario. «Crear» lleva a la lista: el diálogo no tiene URL.
+  - Daltonismo: en claro, coral y ámbar (detractores y pasivos) casi no se distinguen. Se compensa con rayas, icono y etiqueta;
+    cambiar los tonos en `MASTER.md` queda a decisión del usuario.
+  - Corregido con test: `--color-on-warning` no estaba declarado y los avisos ámbar no se leían en oscuro, también en pantallas anteriores.
+  - `apiRequestText` ya solo lo usa su test: `apiRequestFile` lo sustituye. Se puede quitar.
+  - Sin probar: Safari, Firefox, teléfono real, lector de pantalla y «Cargar más» en navegador (8.1 y 8.2).

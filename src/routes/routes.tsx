@@ -124,7 +124,11 @@ export const routes: RouteObject[] = [
         path: '/app',
         lazy: () => import('@/routes/org/layout'),
         children: guarded([
-          { index: true, handle: { title: 'Inicio' }, element: <PlaceholderPage /> },
+          {
+            index: true,
+            handle: { title: 'Inicio' },
+            lazy: () => import('@/features/home/home-page'),
+          },
           lazyPage(
             'formularios',
             'Formularios',
@@ -149,8 +153,18 @@ export const routes: RouteObject[] = [
                 () => import('@/features/forms/versions/versions-page'),
                 'forms.read',
               ),
-              page('analisis', 'Análisis', 'analytics.read'),
-              page('respuestas', 'Respuestas', 'responses.read'),
+              lazyPage(
+                'analisis',
+                'Análisis',
+                () => import('@/features/analytics/analysis-page'),
+                'analytics.read',
+              ),
+              lazyPage(
+                'respuestas',
+                'Respuestas',
+                () => import('@/features/responses/list-page'),
+                'responses.read',
+              ),
               lazyPage(
                 'compartir',
                 'Compartir',
@@ -165,14 +179,24 @@ export const routes: RouteObject[] = [
               ),
             ],
           },
-          page('respuestas/:id', 'Respuesta', 'responses.read'),
+          lazyPage(
+            'respuestas/:id',
+            'Respuesta',
+            () => import('@/features/responses/detail-page'),
+            'responses.read',
+          ),
           lazyPage(
             'plantillas',
             'Plantillas',
             () => import('@/features/templates/templates-page'),
             'templates.read',
           ),
-          page('segmentos', 'Segmentos', 'segments.read'),
+          lazyPage(
+            'segmentos',
+            'Segmentos',
+            () => import('@/features/segments/segments-page'),
+            'segments.read',
+          ),
           page('miembros', 'Miembros', 'members.read'),
           page('api-keys', 'API keys', 'apikeys.manage'),
           page('ajustes', 'Ajustes', 'org.settings'),

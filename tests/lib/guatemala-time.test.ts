@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { guatemalaInputToIso, isoToGuatemalaInput } from "@/lib/guatemala-time";
+import {
+  guatemalaDayEnd,
+  guatemalaDayStart,
+  guatemalaInputToIso,
+  isoToGuatemalaInput,
+} from "@/lib/guatemala-time";
 
 describe("hora de Guatemala", () => {
   it("convierte en ambos sentidos con UTC−6 todo el año", () => {
@@ -33,5 +38,14 @@ describe("hora de Guatemala", () => {
       expect(guatemalaInputToIso(value)).toBeNull();
     }
     expect(isoToGuatemalaInput("nada")).toBe("");
+  });
+
+  it("da el inicio y el fin de un día de Guatemala", () => {
+    expect(guatemalaDayStart("2026-12-31")).toBe("2026-12-31T06:00:00.000Z");
+    expect(guatemalaDayEnd("2026-12-31")).toBe("2027-01-01T05:59:59.999Z");
+    for (const value of ["", "2026-02-30", "2026-1-5", "2026-01-15T10:00"]) {
+      expect(guatemalaDayStart(value)).toBeNull();
+      expect(guatemalaDayEnd(value)).toBeNull();
+    }
   });
 });
