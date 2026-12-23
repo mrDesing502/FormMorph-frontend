@@ -19,7 +19,6 @@ describe('registro de endpoints', () => {
 
 // Cada fase quita sus nombres al usarlos (siempre como `endpoints.<nombre>`). La lista solo encoge.
 const NOT_USED_YET: Record<string, EndpointName[]> = {
-  F4: ['getPublicForm', 'submitResponse'],
   F5: [
     'getStats', 'compareStats', 'listResponses', 'getResponse', 'previewSegment', 'createSegment',
     'listSegments', 'exportContacts',

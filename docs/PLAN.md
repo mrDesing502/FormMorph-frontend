@@ -118,13 +118,13 @@ test primero, capas `routes → controller → service → repository` y README 
 - [ ] **Control:** crear, publicar, editar y volver a publicar genera la v2 sin cambiar la v1.
 
 ## Fase 4 — Formulario público (2 endpoints)
-- [ ] **4.1 Responder.** `GET /public/forms/:slug`: paso a paso, progreso, lógica condicional, teclado y táctil.
+- [x] **4.1 Responder.** `GET /public/forms/:slug`: paso a paso, progreso, lógica condicional, teclado y táctil.
   - Terminado: se completa a 375 px; no carga el código del panel de administración.
-- [ ] **4.2 Consentimiento y envío.** `POST /public/forms/:slug/responses`
+- [x] **4.2 Consentimiento y envío.** `POST /public/forms/:slug/responses`
   - Terminado: consentimiento de datos y de marketing separados y sin marcar; envía la versión mostrada; un error del
     servidor lleva al campo sin borrar respuestas; incluye el honeypot `website`, oculto también a lectores de pantalla.
-- [ ] **4.3 Estados finales:** gracias, cerrado, cupo lleno, organización suspendida, no existe y sin conexión.
-- [ ] **4.4 Compartir.** Link, QR descargable (PNG y SVG) y texto para WhatsApp.
+- [x] **4.3 Estados finales:** gracias, cerrado, cupo lleno, organización suspendida, no existe y sin conexión.
+- [x] **4.4 Compartir.** Link, QR descargable (PNG y SVG) y texto para WhatsApp.
 - [ ] **Control:** envío real desde un teléfono escaneando el QR.
 
 ## Fase 5 — Análisis (8 endpoints)
@@ -261,3 +261,14 @@ test primero, capas `routes → controller → service → repository` y README 
   - Para la 4.1: usar `QuestionField`; un número a medias se emite como texto para que se marque inválida.
   - Para la 5.6: `ConditionBuilder` funciona sin `memory`; poner `key` por cada filtro.
   - Sin probar: lector de pantalla, movimiento reducido, arrastre táctil, Safari y Firefox (8.1 y 8.2).
+- **2026-12-22 · Fase 4:** 4.1 a 4.4 hechas en `feat/formulario-publico`, creada desde `dev`. `npm run check` en verde con 627 pruebas y
+  revisión en navegador con API simulada a 375, 768 y 1440 px. Falta el Control: envío real desde un teléfono con el QR.
+  - `/f/:slug` tiene entrada propia (`src/boot.tsx`), sin React Router ni panel: los enlaces hacia ella son `<a href>`, nunca
+    `<Link>`. Descarga unos 139 kB de JS en gzip, más 19 kB diferidos del botón de tema. Seguir reduciéndolo en la 8.3.
+  - El consentimiento de datos se pide solo si hay campos sensibles; el de marketing, solo si se respondió un correo o teléfono. Si no
+    se mostró el de datos, `given` va en `false`.
+  - El paso final no lista las respuestas, por privacidad. Las respuestas viven solo en memoria: recargar las borra.
+  - Tras un fallo de red no se sabe si el envío llegó: el aviso lo dice así, y reintentar puede crear un posible duplicado.
+  - Si un formulario publicado se archiva o cierra, Compartir avisa pero conserva el link y el QR.
+  - Falta en la API: `GET /public/forms/:slug` no trae el nombre de la organización; quien responde no ve quién pide sus datos.
+  - Sin probar: teléfono real (gesto atrás, escaneo del QR), descargas del QR y lector de pantalla.

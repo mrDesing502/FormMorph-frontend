@@ -1,4 +1,4 @@
-/** Lógica pura de las respuestas de prueba: viven en memoria y nunca se envían. */
+/** Qué preguntas se ven y cuáles respuestas cuentan. La usan la vista previa y el formulario público. */
 import { visibleFields, type Answers } from '@/lib/answers';
 import { evaluate, isEmpty } from '@/lib/conditions';
 import type { FieldDef, FieldType } from '@/lib/form-schema';

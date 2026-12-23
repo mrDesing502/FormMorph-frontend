@@ -141,6 +141,10 @@
   --ease-spring-soft: cubic-bezier(0.34, 1.2, 0.64, 1);
 
   /* Entradas y salidas: solo transform y opacity, con las duraciones de MASTER.md. */
+  --animate-question-next: question-next var(--transition-duration-question) var(--ease-spring);
+  --animate-question-back: question-back var(--transition-duration-question) var(--ease-spring);
+  --animate-check-draw: check-draw var(--transition-duration-morph) var(--ease-soft-out)
+    var(--transition-duration-fast) both;
   --animate-fade-in: fade-in var(--transition-duration-menu) var(--ease-soft-out);
   --animate-fade-out: fade-out var(--transition-duration-menu-exit) var(--ease-soft-out) forwards;
   --animate-menu-in: menu-in var(--transition-duration-menu) var(--ease-soft-out);
@@ -152,6 +156,23 @@
   --animate-sheet-right-in: sheet-right-in var(--transition-duration-dialog) var(--ease-spring);
   --animate-sheet-right-out: sheet-right-out var(--transition-duration-menu-exit) var(--ease-soft-out) forwards;
 
+  @keyframes question-next {
+    from {
+      opacity: 0;
+      transform: translateX(2rem);
+    }
+  }
+  @keyframes question-back {
+    from {
+      opacity: 0;
+      transform: translateX(-2rem);
+    }
+  }
+  @keyframes check-draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
   @keyframes fade-in {
     from {
       opacity: 0;
