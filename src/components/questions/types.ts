@@ -14,6 +14,8 @@ export type QuestionFieldProps = {
   disabled?: boolean;
   /** Va en el primer control enfocable: sirve para llevar el foco al error. */
   id?: string;
+  /** `lg` para el formulario público, con una sola pregunta en pantalla. */
+  size?: 'lg';
 };
 
 /** Lo que recibe cada control, ya resuelto por `QuestionField`. */

@@ -179,16 +179,12 @@ describe('estructura', () => {
     expect(screen.getByRole('main')).toHaveFocus();
   });
 
-  it('tiene 404 y el formulario público no consulta /health', async () => {
+  it('tiene 404 y el área pública no consulta /health', async () => {
     const health = vi.fn(() => HttpResponse.json({ status: 'ok', db: 'up' }));
     server.use(http.get(healthUrl(), health));
-    const { router } = renderAt('/f/mi-formulario');
-    await heading('Formulario');
-    expect(screen.queryByRole('link', { name: 'Entrar' })).not.toBeInTheDocument();
-    expect(health).not.toHaveBeenCalled();
-
-    await act(() => router.navigate('/no-existe'));
+    renderAt('/no-existe');
     expect(await heading('Página no encontrada')).toBeInTheDocument();
+    expect(health).not.toHaveBeenCalled();
   });
 });
 

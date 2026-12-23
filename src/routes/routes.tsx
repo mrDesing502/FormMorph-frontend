@@ -82,7 +82,7 @@ function devRoutes(): RouteObject[] {
   ];
 }
 
-/** Cada área se descarga aparte: `/f/:slug` no trae código del panel. */
+/** Cada área se descarga aparte. El formulario público tiene su propia entrada en `main.tsx`. */
 export const routes: RouteObject[] = [
   {
     Component: RootLayout,
@@ -112,7 +112,6 @@ export const routes: RouteObject[] = [
             handle: { title: 'Invitación' },
             lazy: () => import('@/features/auth/invite-page'),
           },
-          page('/f/:slug', 'Formulario'),
           {
             path: '/plataforma/login',
             handle: { title: 'Entrar a la plataforma' },
@@ -152,7 +151,12 @@ export const routes: RouteObject[] = [
               ),
               page('analisis', 'Análisis', 'analytics.read'),
               page('respuestas', 'Respuestas', 'responses.read'),
-              page('compartir', 'Compartir', 'forms.read'),
+              lazyPage(
+                'compartir',
+                'Compartir',
+                () => import('@/features/forms/share/share-page'),
+                'forms.read',
+              ),
               lazyPage(
                 'ajustes',
                 'Ajustes del formulario',

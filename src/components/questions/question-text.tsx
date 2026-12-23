@@ -4,10 +4,10 @@ import type { FieldDef } from '@/lib/form-schema';
 /** Texto de la pregunta con la marca de obligatoria escrita, no solo en color. */
 export function QuestionLabel({ field, required }: { field: FieldDef; required: boolean }) {
   return (
-    <span className="wrap-anywhere">
+    <span data-question className="wrap-anywhere">
       {field.label.trim() || 'Pregunta sin texto'}
       {required && ' '}
-      {required && <span className="font-normal text-muted-foreground">(obligatoria)</span>}
+      {required && <span data-required className="font-normal text-muted-foreground">(obligatoria)</span>}
     </span>
   );
 }

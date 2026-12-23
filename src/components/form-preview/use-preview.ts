@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import type { AnswerErrorCode } from '@/components/questions';
 import { validateAnswers } from '@/lib/answers';
 import type { FieldDef } from '@/lib/form-schema';
-import { usableAnswers, visibleQuestions, type StoredAnswers } from './preview-answers';
+import { usableAnswers, visibleQuestions, type StoredAnswers } from '@/lib/visible-questions';
 
 type Check = {
   /** Las preguntas que se probaron: si cambian, el «todo bien» deja de valer. */
