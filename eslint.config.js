@@ -9,7 +9,7 @@ const FETCH_MESSAGE = 'Usa el cliente de src/api/: los componentes no llaman a f
 const HTML_MESSAGE = 'No uses dangerouslySetInnerHTML.';
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'playwright-report', 'test-results']),
+  globalIgnores(['dist', 'dist-e2e', 'coverage', 'playwright-report', 'test-results']),
   {
     files: ['**/*.{js,ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.strict],
@@ -23,6 +23,12 @@ export default defineConfig([
         { selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']", message: HTML_MESSAGE },
         { selector: "Property[key.name='dangerouslySetInnerHTML']", message: HTML_MESSAGE },
       ],
+    },
+  },
+  {
+    files: ['tests/e2e/**/*.ts', 'playwright.config.ts'],
+    languageOptions: {
+      globals: { ...globals.node },
     },
   },
   {

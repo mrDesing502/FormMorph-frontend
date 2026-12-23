@@ -29,6 +29,8 @@ export const publicFormQuery = (slug: string) =>
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
+    // `boot` lo pide antes de montar: si ya falló, no se repite solo (queda «Reintentar»).
+    retryOnMount: false,
     // Sin conexión se muestra el error: en pausa quedaría el esqueleto para siempre.
     networkMode: 'always',
     retry: (count, error) => navigator.onLine && shouldRetry(count, error),

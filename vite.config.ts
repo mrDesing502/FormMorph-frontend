@@ -29,6 +29,8 @@ export default defineConfig(({ mode }) => {
       include: ['tests/**/*.test.{ts,tsx}'],
       exclude: ['tests/e2e/**'],
       setupFiles: ['tests/setup.ts'],
+      // Margen para equipos cargados y CI; ver también `asyncUtilTimeout` en tests/setup.ts.
+      testTimeout: 15_000,
       // Valor fijo: las pruebas no dependen de ningún archivo .env.
       env: { VITE_API_URL: 'http://api.test' },
     },

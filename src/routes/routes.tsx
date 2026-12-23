@@ -79,7 +79,6 @@ export const routes: RouteObject[] = [
         children: guarded([
           {
             path: '/',
-            handle: { title: 'FormMorph' },
             lazy: () => import('@/features/landing/landing-page'),
           },
           {
