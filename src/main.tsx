@@ -1,3 +1,5 @@
+// Primero: configura Zod antes de que se cree o use cualquier esquema.
+import '@/config/zod';
 import { boot } from '@/boot';
 // Valida las variables de entorno al arrancar.
 import '@/config/env';
