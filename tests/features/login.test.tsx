@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { env } from '@/config/env';
 import { sessions } from '@/lib/session';
 import { API, orgToken, platformToken } from '../api/helpers';
 import '../components/dom-polyfills';
@@ -284,6 +285,29 @@ describe('/plataforma/login', () => {
     await userEvent.click(button('Entrar'));
     expect(await screen.findByRole('alert')).toHaveTextContent('en 2 minutos');
     expect(codeInput()).toHaveValue('123456');
+  });
+
+  it('sin segundo factor entra solo con correo y contraseña', async () => {
+    env.VITE_PLATFORM_TOTP = 'off';
+    try {
+      const bodies = onPost(
+        '/platform/auth/login',
+        () => apiError(401, 'INVALID_CREDENTIALS'),
+        ok(platformToken()),
+      );
+      const { router } = await openPlatform();
+      expect(screen.queryByLabelText('Código de 6 dígitos')).not.toBeInTheDocument();
+      await fillCredentials();
+      await userEvent.click(button('Entrar'));
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'El correo o la contraseña no son correctos.',
+      );
+      await userEvent.click(button('Entrar'));
+      await waitFor(() => expect(router.state.location.pathname).toBe('/plataforma'));
+      expect(bodies[1]).toEqual({ email: 'ana@ejemplo.com', password: PASSWORD });
+    } finally {
+      env.VITE_PLATFORM_TOTP = 'on';
+    }
   });
 
   it('pide los 6 dígitos', async () => {
