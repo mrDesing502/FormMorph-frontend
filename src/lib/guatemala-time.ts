@@ -21,3 +21,14 @@ export function guatemalaInputToIso(local: string): string | null {
     return null;
   return new Date(asUtc.getTime() + OFFSET_MS).toISOString();
 }
+
+/** `YYYY-MM-DD` de Guatemala → primer instante del día en UTC. `null` si la fecha no existe. */
+export function guatemalaDayStart(day: string): string | null {
+  return guatemalaInputToIso(`${day}T00:00`);
+}
+
+/** Último milisegundo del día: el backend filtra con «menor o igual». */
+export function guatemalaDayEnd(day: string): string | null {
+  const start = guatemalaDayStart(day);
+  return start && new Date(Date.parse(start) + 24 * 60 * 60 * 1000 - 1).toISOString();
+}

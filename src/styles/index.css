@@ -62,3 +62,8 @@
     animation: reduced-fade 100ms linear both !important;
   }
 }
+
+/* Rayas sobre una barra: distinguen series cuyos tonos se confunden con daltonismo. */
+@utility texture-stripes {
+  background-image: repeating-linear-gradient(135deg, transparent 0 4px, var(--card) 4px 7px);
+}

@@ -249,6 +249,7 @@
   --color-on-data: var(--on-data);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-on-warning: var(--on-warning);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-on-destructive: var(--on-destructive);

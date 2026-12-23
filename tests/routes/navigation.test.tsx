@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessions } from '@/lib/session';
 import { platformToken } from '../api/helpers';
 import '../components/dom-polyfills';
@@ -10,6 +10,12 @@ import { healthUrl, renderAt, resetSessions, server, signIn } from './app.helper
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
   window.scrollTo = vi.fn();
+});
+// El inicio lee la lista de formularios.
+beforeEach(() => {
+  server.use(
+    http.get('http://api.test/v1/forms', () => HttpResponse.json({ items: [], nextCursor: null })),
+  );
 });
 afterEach(() => {
   server.resetHandlers();

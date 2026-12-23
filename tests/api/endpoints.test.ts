@@ -19,10 +19,6 @@ describe('registro de endpoints', () => {
 
 // Cada fase quita sus nombres al usarlos (siempre como `endpoints.<nombre>`). La lista solo encoge.
 const NOT_USED_YET: Record<string, EndpointName[]> = {
-  F5: [
-    'getStats', 'compareStats', 'listResponses', 'getResponse', 'previewSegment', 'createSegment',
-    'listSegments', 'exportContacts',
-  ],
   F6: [
     'listMembers', 'inviteMember', 'removeMember', 'getOrg', 'updateOrgSettings', 'eraseResponses',
     'listApiKeys', 'createApiKey', 'revokeApiKey',
@@ -37,14 +33,20 @@ const NOT_USED_YET: Record<string, EndpointName[]> = {
 
 const screens = Object.values(
   import.meta.glob<string>(
-    ['../../src/features/**/*.{ts,tsx}', '../../src/routes/**/*.{ts,tsx}'],
+    [
+      '../../src/features/**/*.{ts,tsx}',
+      '../../src/routes/**/*.{ts,tsx}',
+      '../../src/api/**/*.ts',
+      // El registro no cuenta como uso.
+      '!../../src/api/endpoints.ts',
+    ],
     { query: '?raw', import: 'default', eager: true },
   ),
 ).join('\n');
 
 const isUsed = (name: string) => new RegExp(`\\bendpoints\\.${name}\\b`).test(screens);
 
-describe('uso de endpoints en pantallas', () => {
+describe('uso de endpoints', () => {
   const pending = Object.values(NOT_USED_YET).flat();
 
   it('todo endpoint se usa o está en la lista de pendientes', () => {

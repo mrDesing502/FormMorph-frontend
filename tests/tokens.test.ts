@@ -95,3 +95,21 @@ describe('colores fuera de los tokens', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('clases de texto sobre color', () => {
+  it('cada clase *-on-* usa un token declarado en @theme', () => {
+    const declared = new Set([...css.matchAll(/--color-(on-[a-z0-9-]+):/g)].map((m) => m[1]));
+    const used = readdirSync(SRC, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && /\.tsx?$/.test(entry.name))
+      .flatMap((entry) =>
+        [
+          ...readFileSync(join(entry.parentPath, entry.name), 'utf8').matchAll(
+            /(?<![\w-])(?:text|bg|border|outline|ring|fill|stroke)-(on-[a-z0-9-]+)/g,
+          ),
+        ].map((m) => m[1]),
+      );
+
+    expect(used.length).toBeGreaterThan(0);
+    expect([...new Set(used)].filter((token) => !declared.has(token))).toEqual([]);
+  });
+});
