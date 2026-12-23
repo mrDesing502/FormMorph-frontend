@@ -179,7 +179,7 @@ test primero, capas `routes → controller → service → repository` y README 
 - [x] **8.2 Accesibilidad.** WCAG 2.2 AA, teclado, lector de pantalla y movimiento reducido.
 - [x] **8.3 Rendimiento.** LCP < 2.5 s, INP < 200 ms y CLS < 0.1; prioridad para `/f/:slug`.
 - [x] **8.4 Seguridad.** CSP y cabeceras, `noindex` en rutas privadas y de invitación, y ningún secreto en el bundle.
-- [ ] **8.5 Publicación en Vercel**, con autorización del usuario. En el backend: `APP_URL` y `CORS_ORIGINS` con el dominio final.
+- [x] **8.5 Publicación en Vercel**, con autorización del usuario. En el backend: `APP_URL` y `CORS_ORIGINS` con el dominio final.
 - [ ] **Control:** prueba completa en producción aprobada por el usuario.
 
 ---
@@ -200,7 +200,7 @@ test primero, capas `routes → controller → service → repository` y README 
 - **Exceso de animación:** solo se anima lo que explica un cambio; se mide en un móvil de gama media.
 
 ## Preguntas abiertas
-- ¿Qué dominio tendrá el frontend? Hace falta para la 8.5.
+- Ninguna. Dominio del frontend: `formmorph.vercel.app`.
 
 ## Bitácora
 - **2026-12-22 · Fase 0:** el usuario aprobó sumar las cuatro lecturas del backend en una rama aparte, antes de la fase 2,
@@ -356,3 +356,16 @@ test primero, capas `routes → controller → service → repository` y README 
     Zod va con `jitless` por la CSP. Bundle sin secretos ni source maps.
   - Por decidir: `noindex` en `/f/*` y permitir incrustar formularios en otras webs (hoy bloqueado).
   - Backend, riesgo bajo: el código TOTP del superadmin se puede reutilizar mientras siga vigente.
+- **2026-12-23 · Tarea 8.5:** frontend publicado en https://formmorph.vercel.app y backend desplegado desde `main` (PR #37 y #38 del
+  backend, #10 y #11 del frontend). Falta el Control.
+  - La e2e del derecho al olvido fallaba en CI porque el backend de `dev` no tenía el PR #37. Fusionado: CI en verde con las 82 pruebas.
+    Un PR a `main` se prueba contra `main` del backend: fusionar y publicar siempre primero el backend.
+  - `APP_URL` y `CORS_ORIGINS` de producción apuntan solo al dominio nuevo: `localhost:5173` ya no puede usar la API de producción.
+  - `db:backfill-contacts` ejecutado: 0 respuestas, la base de producción está vacía salvo 4 plantillas.
+  - **Antes del Control:** no hay superadmin en producción. Crearlo con `seed:superadmin` del backend y guardar el URI del autenticador.
+  - Vercel: proyecto `formmorph`, framework Vite fijado en sus ajustes y `VITE_API_URL` solo en Production. Sin conexión con Git:
+    fusionar no publica; se usa `vercel deploy --prod` desde una copia limpia de `main`.
+- **2026-12-23 · Demo:** a petición del usuario, el superadmin entra en producción sin código de 6 dígitos: `PLATFORM_TOTP=off` en el
+  backend y `VITE_PLATFORM_TOTP=off` en el frontend, ambas en `on` por defecto. **Antes de tener clientes reales:** volver a `on`,
+  publicar los dos repos y cambiar la contraseña de la demo.
+  - Producción tiene una «Organización Demo» con un formulario y 10 respuestas ficticias.

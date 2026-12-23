@@ -20,7 +20,7 @@ export function loginOrg(body: Credentials & { orgId?: string | undefined }) {
   return apiRequest(endpoints.orgLogin, { body, schema: tokenSchema });
 }
 
-export function loginPlatform(body: Credentials & { totp: string }) {
+export function loginPlatform(body: Credentials & { totp?: string | undefined }) {
   return apiRequest(endpoints.platformLogin, { body, schema: tokenSchema });
 }
 
