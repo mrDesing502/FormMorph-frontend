@@ -2,16 +2,26 @@ import { useEffect } from 'react';
 import { useBlocker } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog';
+import type { SessionScope } from '@/api/endpoints';
 import { sessions } from '@/lib/session';
 import { registerUnsaved } from '@/lib/unsaved-changes';
 
 /** Pide confirmación antes de salir con cambios sin guardar. */
-export function LeaveGuard({ when }: { when: boolean }) {
+export function LeaveGuard({
+  when,
+  scope = 'org',
+  description = 'Si sales ahora, se pierde lo que escribiste en los ajustes.',
+}: {
+  when: boolean;
+  /** Sesión de la pantalla. */
+  scope?: SessionScope;
+  description?: string;
+}) {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       when &&
       // Sin sesión no hay nada que se pueda guardar: no se retiene a nadie.
-      sessions.get('org').status !== 'none' &&
+      sessions.get(scope).status !== 'none' &&
       currentLocation.pathname !== nextLocation.pathname,
   );
 
@@ -30,7 +40,7 @@ export function LeaveGuard({ when }: { when: boolean }) {
     <Dialog open={blocker.state === 'blocked'} onOpenChange={(open) => !open && blocker.reset?.()}>
       <DialogContent
         title="Tienes cambios sin guardar"
-        description="Si sales ahora, se pierde lo que escribiste en los ajustes."
+        description={description}
       >
         <DialogFooter>
           <Button variant="secondary" onClick={() => blocker.reset?.()}>

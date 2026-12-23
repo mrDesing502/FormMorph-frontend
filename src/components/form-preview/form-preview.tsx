@@ -14,10 +14,17 @@ export type FormPreviewProps = {
   title: string;
   fields: readonly FieldDef[];
   settings: FormSettings;
+  /** Qué decir cuando no hay preguntas. */
+  emptyDescription?: string;
 };
 
 /** Se puede responder para probar la lógica; nada se envía ni se guarda. */
-export function FormPreview({ title, fields, settings }: FormPreviewProps) {
+export function FormPreview({
+  title,
+  fields,
+  settings,
+  emptyDescription = 'Agrega una pregunta para ver cómo se verá tu formulario.',
+}: FormPreviewProps) {
   const [device, setDevice] = useState<Device>('mobile');
   const preview = usePreview(fields);
   const { errorCount } = preview;
@@ -41,7 +48,7 @@ export function FormPreview({ title, fields, settings }: FormPreviewProps) {
         {fields.length === 0 ? (
           <EmptyState
             title="Aún no hay preguntas"
-            description="Agrega una pregunta para ver cómo se verá tu formulario."
+            description={emptyDescription}
           />
         ) : (
           <form

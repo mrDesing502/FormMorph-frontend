@@ -7,7 +7,7 @@ import {
   initEditorState,
   type EditorAction,
   type EditorState,
-} from '@/features/forms/editor/editor-state';
+} from '@/components/form-editor/editor-state';
 import { draftSchema, type FieldDef } from '@/lib/form-schema';
 import { allTypesDraft } from '../forms.fixtures';
 

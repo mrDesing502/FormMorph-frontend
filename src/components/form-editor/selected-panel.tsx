@@ -1,7 +1,6 @@
 /** Conecta el panel de propiedades de la pregunta elegida con el estado del editor. */
 import type { Dispatch } from 'react';
 import type { FieldDef } from '@/lib/form-schema';
-import type { FormDetail } from '../api';
 import { uidOf, type EditorAction, type EditorState } from './editor-state';
 import type { EditorProblem } from './problems';
 import { PropertiesPanel } from './properties/properties-panel';
@@ -9,7 +8,8 @@ import type { useConditionMemory } from './use-condition-memory';
 import type { useQuestionActions } from './use-question-actions';
 
 export function SelectedPanel({
-  form,
+  anonymous,
+  settingsHref,
   state,
   field,
   problems,
@@ -19,7 +19,8 @@ export function SelectedPanel({
   questions,
   onCommitLabel,
 }: {
-  form: FormDetail;
+  anonymous: boolean;
+  settingsHref: string | undefined;
   state: EditorState;
   field: FieldDef;
   problems: readonly EditorProblem[];
@@ -36,8 +37,8 @@ export function SelectedPanel({
     <PropertiesPanel
       uid={uid}
       undo={questions.panelUndo?.uid === uid ? questions.panelUndo : null}
-      formId={form.id}
-      anonymous={form.anonymous}
+      settingsHref={settingsHref}
+      anonymous={anonymous}
       field={field}
       fields={state.fields}
       problems={problems.filter((problem) => problem.fieldKey === fieldKey)}

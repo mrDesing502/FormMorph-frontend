@@ -1,7 +1,7 @@
 import { configure, getConfig, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { OptionsEditor } from '@/features/forms/editor/properties/options-editor';
+import { OptionsEditor } from '@/components/form-editor/properties/options-editor';
 
 const scope = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
 const { eventWrapper } = getConfig();

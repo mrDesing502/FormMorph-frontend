@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endpoints, type EndpointName } from '@/api/endpoints';
+import { endpoints } from '@/api/endpoints';
 
 const list = Object.values(endpoints);
 
@@ -17,15 +17,6 @@ describe('registro de endpoints', () => {
   });
 });
 
-// Cada fase quita sus nombres al usarlos (siempre como `endpoints.<nombre>`). La lista solo encoge.
-const NOT_USED_YET: Record<string, EndpointName[]> = {
-  F7: [
-    'platformStats', 'listOrgs', 'approveOrg', 'rejectOrg', 'suspendOrg', 'reactivateOrg',
-    'updateOrgLimits', 'createOwnerInvite', 'listPlatformTemplates', 'createTemplate',
-    'updateTemplate', 'deleteTemplate', 'listPlatformApiKeys', 'createPlatformApiKey',
-    'revokePlatformApiKey',
-  ],
-};
 
 const screens = Object.values(
   import.meta.glob<string>(
@@ -43,22 +34,7 @@ const screens = Object.values(
 const isUsed = (name: string) => new RegExp(`\\bendpoints\\.${name}\\b`).test(screens);
 
 describe('uso de endpoints', () => {
-  const pending = Object.values(NOT_USED_YET).flat();
-
-  it('todo endpoint se usa o está en la lista de pendientes', () => {
-    const missing = Object.keys(endpoints).filter(
-      (name) => !pending.includes(name as EndpointName) && !isUsed(name),
-    );
-    expect(missing).toEqual([]);
-  });
-
-  it('la lista de pendientes no tiene endpoints ya usados', () => {
-    expect(pending.filter(isUsed)).toEqual([]);
-  });
-
-  it('cada pendiente está en su fase', () => {
-    for (const [phase, names] of Object.entries(NOT_USED_YET)) {
-      for (const name of names) expect(endpoints[name].phase).toBe(phase);
-    }
+  it('todo endpoint se usa en alguna pantalla, siempre como `endpoints.<nombre>`', () => {
+    expect(Object.keys(endpoints).filter((name) => !isUsed(name))).toEqual([]);
   });
 });

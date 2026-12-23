@@ -50,3 +50,14 @@ export const apiKeyKeys = {
   all: ['api-keys'] as const,
   list: () => ['api-keys', 'list'] as const,
 };
+
+/** Todo lo del superadmin. Aparte de las claves de organización: son sesiones distintas. */
+export const platformKeys = {
+  all: ['platform'] as const,
+  stats: () => ['platform', 'stats'] as const,
+  orgs: () => ['platform', 'orgs'] as const,
+  orgList: (status?: string) => ['platform', 'orgs', status ?? null] as const,
+  templates: () => ['platform', 'templates'] as const,
+  templateList: (industry?: string) => ['platform', 'templates', industry ?? null] as const,
+  apiKeys: () => ['platform', 'api-keys'] as const,
+};

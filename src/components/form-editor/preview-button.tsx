@@ -31,7 +31,15 @@ function drawable(field: FieldDef): FieldDef {
   return field;
 }
 
-export function PreviewButton({ title, draft }: { title: string; draft: Draft }) {
+export function PreviewButton({
+  title,
+  draft,
+  emptyDescription,
+}: {
+  title: string;
+  draft: Draft;
+  emptyDescription?: string;
+}) {
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -59,6 +67,7 @@ export function PreviewButton({ title, draft }: { title: string; draft: Draft })
               drawable({ ...field, label: field.label.trim() }),
             )}
             settings={draft.settings}
+            {...(emptyDescription !== undefined && { emptyDescription })}
           />
         </Suspense>
       </DialogContent>

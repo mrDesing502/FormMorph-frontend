@@ -5,12 +5,12 @@ import { Link, useParams } from 'react-router';
 import { ApiError, errorMessage } from '@/api/errors';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
+import { PreviewButton } from '@/components/form-editor';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { PublishButton } from '@/features/forms/publish/publish-button';
 import { formOptions, type FormDetail } from '../api';
 import { Editor } from './editor';
-import { PreviewButton } from './preview-button';
 
 export function Component() {
   const { id = '' } = useParams();

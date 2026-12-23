@@ -34,7 +34,8 @@
 - Públicas: `/` · `/solicitar` · `/login` · `/invites/:token` · `/f/:slug` · `/plataforma/login`
 - Organización: `/app` · `/app/formularios` · `/app/formularios/:id/(editar|versiones|analisis|respuestas|compartir|ajustes)` ·
   `/app/respuestas/:id` · `/app/plantillas` · `/app/segmentos` · `/app/miembros` · `/app/api-keys` · `/app/ajustes`
-- Plataforma: `/plataforma` · `/plataforma/organizaciones` · `/plataforma/plantillas` · `/plataforma/api-keys`
+- Plataforma: `/plataforma` · `/plataforma/organizaciones` · `/plataforma/plantillas` ·
+  `/plataforma/plantillas/(nueva|:id)` · `/plataforma/api-keys`
 
 `/invites/:token` no se puede renombrar: el backend genera los links con esa ruta.
 
@@ -158,14 +159,14 @@ test primero, capas `routes → controller → service → repository` y README 
 - [ ] **Control:** `owner`, `editor` y `viewer` ven solo lo permitido.
 
 ## Fase 7 — Plataforma (15 endpoints)
-- [ ] **7.1 Panel.** `GET /platform/stats`: estados, respuestas por día, inactivas y cerca del límite.
-- [ ] **7.2 Aprobaciones.** `GET /platform/orgs` · `POST /platform/orgs/:id/approve` · `POST /platform/orgs/:id/reject`
+- [x] **7.1 Panel.** `GET /platform/stats`: estados, respuestas por día, inactivas y cerca del límite.
+- [x] **7.2 Aprobaciones.** `GET /platform/orgs` · `POST /platform/orgs/:id/approve` · `POST /platform/orgs/:id/reject`
   - Terminado: al aprobar entrega el link del owner para copiar; rechazar exige un motivo.
-- [ ] **7.3 Gestión.** `POST …/suspend` · `POST …/reactivate` · `PATCH …/limits` · `POST …/owner-invite`
+- [x] **7.3 Gestión.** `POST …/suspend` · `POST …/reactivate` · `PATCH …/limits` · `POST …/owner-invite`
   - Terminado: solo aparecen las acciones válidas para cada estado; trata `INVALID_ORG_STATUS` y `OWNER_ALREADY_EXISTS`.
-- [ ] **7.4 Plantillas.** `GET`, `POST /platform/templates` · `PUT`, `DELETE /platform/templates/:id`
+- [x] **7.4 Plantillas.** `GET`, `POST /platform/templates` · `PUT`, `DELETE /platform/templates/:id`
   - Terminado: reutiliza el editor de la fase 3. Depende de B.1.
-- [ ] **7.5 API keys de plataforma.** `GET`, `POST /platform/api-keys` · `DELETE /platform/api-keys/:id`
+- [x] **7.5 API keys de plataforma.** `GET`, `POST /platform/api-keys` · `DELETE /platform/api-keys/:id`
 - [ ] **Control:** solicitud → aprobación → link del owner → primer login, de punta a punta.
 
 ## Fase 8 — Calidad y publicación
@@ -308,3 +309,20 @@ test primero, capas `routes → controller → service → repository` y README 
   - Con la clave a la vista no se puede salir sin pulsar «Ya la guardé». El link de invitación sí se cierra con Escape.
   - Para la 7.5: reutilizar `src/components/api-keys/` con `sessionScope="platform"`. También son compartidos `LeaveGuard` y `useWide`.
   - Sin probar: la guía de `/mcp` con un cliente real, lector de pantalla y zoom al 200 % (8.2).
+- **2026-12-22 · Fase 7, decisiones previas** (rama `feat/plataforma`, creada desde `feat/organizacion`; el PR #8 ya está fusionado):
+  - Rutas nuevas: `/plataforma/plantillas/nueva` y `/plataforma/plantillas/:id`. El filtro de organizaciones va en `?estado=<status>`;
+    sin él se ven todas. El panel enlaza allí con `?estado=pending`.
+  - El lienzo del editor sale a `src/components/form-editor/`: lo usan formularios y plantillas. Las plantillas se guardan con botón,
+    sin autoguardado, porque un cambio lo ven de inmediato todas las organizaciones.
+  - La API no tiene `GET /platform/templates/:id`: la edición busca la plantilla recorriendo la lista.
+  - El link del owner vive solo en estado local, nunca en la caché de TanStack Query.
+- **2026-12-22 · Fase 7:** 7.1 a 7.5 hechas en `feat/plataforma`. `npm run check` en verde con 837 pruebas y revisión en Chrome con API
+  simulada a 375, 390, 834 y 1512 px, en claro y oscuro, sin violaciones de axe. Falta el Control, con el backend desplegado.
+  - Los 50 endpoints se usan: el test de `endpoints.test.ts` ya no admite pendientes.
+  - Aprobar sin respuesta clara: no se reintenta. Si la organización aparece activa, se crea un link nuevo desde su ficha.
+  - Crear una plantilla sin respuesta clara: hay que revisar la lista antes de repetir. Se reconoce por título y `fieldKey`.
+  - Revisión de seguridad: solo hallazgos bajos. Corregido con test: cambiar de filtro, o una respuesta tardía de otra organización, ya no
+    cierra el link del owner. Decidido: al vencer la sesión, el link o la clave a la vista siguen ahí hasta cerrar, porque no se recuperan.
+  - Falta en la API: saber si una organización ya tiene owner, buscar organizaciones por nombre, leer una plantilla por id y listar industrias.
+    Quien pide acceso no recibe aviso de aprobación ni de rechazo.
+  - Sin probar: API real, lector de pantalla, Safari, Firefox, teléfono real, y el diálogo del link en oscuro y a 834 px (8.1 y 8.2).

@@ -10,7 +10,9 @@ export function useKeepOpen(when: boolean, scope: SessionScope, onAttempt: () =>
       when &&
       // Si la sesión ya se cerró, hay que dejar ir a la entrada.
       sessions.get(scope).status !== 'none' &&
-      currentLocation.pathname !== nextLocation.pathname,
+      // También la búsqueda: cambiar un filtro puede desmontar la pantalla.
+      (currentLocation.pathname !== nextLocation.pathname ||
+        currentLocation.search !== nextLocation.search),
   );
 
   useEffect(() => {
