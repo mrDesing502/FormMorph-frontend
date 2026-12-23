@@ -146,15 +146,15 @@ test primero, capas `routes → controller → service → repository` y README 
 - [ ] **Control:** las cifras coinciden con la API para un formulario normal y otro anónimo.
 
 ## Fase 6 — Organización (9 endpoints)
-- [ ] **6.1 Miembros.** `GET /members` · `POST /members/invites` · `DELETE /members/:userId`
+- [x] **6.1 Miembros.** `GET /members` · `POST /members/invites` · `DELETE /members/:userId`
   - Terminado: link de invitación para copiar con su vencimiento de 72 h; trata `LAST_OWNER`.
-- [ ] **6.2 Ajustes.** `GET /org` · `PATCH /org/settings`
+- [x] **6.2 Ajustes.** `GET /org` · `PATCH /org/settings`
   - Terminado: muestra nombre, límites y retención actual; confirma antes de activar un borrado automático.
-- [ ] **6.3 Derecho al olvido.** `POST /responses/erase`, solo `owner`.
+- [x] **6.3 Derecho al olvido.** `POST /responses/erase`, solo `owner`.
   - Terminado: hay que volver a escribir el email o teléfono para confirmar; informa cuántas respuestas se borraron.
-- [ ] **6.4 API keys.** `GET /api-keys` · `POST /api-keys` · `DELETE /api-keys/:id`
+- [x] **6.4 API keys.** `GET /api-keys` · `POST /api-keys` · `DELETE /api-keys/:id`
   - Terminado: la clave se muestra una sola vez y no se guarda; los permisos se explican en lenguaje sencillo.
-- [ ] **6.5 Guía de conexión a `/mcp`** con la configuración lista para copiar.
+- [x] **6.5 Guía de conexión a `/mcp`** con la configuración lista para copiar.
 - [ ] **Control:** `owner`, `editor` y `viewer` ven solo lo permitido.
 
 ## Fase 7 — Plataforma (15 endpoints)
@@ -295,3 +295,16 @@ test primero, capas `routes → controller → service → repository` y README 
   - Corregido con test: `--color-on-warning` no estaba declarado y los avisos ámbar no se leían en oscuro, también en pantallas anteriores.
   - `apiRequestText` ya solo lo usa su test: `apiRequestFile` lo sustituye. Se puede quitar.
   - Sin probar: Safari, Firefox, teléfono real, lector de pantalla y «Cargar más» en navegador (8.1 y 8.2).
+- **2026-12-22 · Fase 6, decisiones previas** (rama `feat/organizacion`, creada desde `feat/analisis` porque el PR #7 sigue abierto):
+  - `/app/ajustes` la ven los tres roles (permiso `org.read`, igual que `GET /org`); cambiar la retención y borrar datos, solo `owner`.
+  - `CopyField` y `useCopy` viven en `src/components/`. Lo de API keys que reutilizará la 7.5 va en `src/components/api-keys/`.
+  - Links de invitación, claves y el correo o teléfono por borrar viven solo en estado local, nunca en la caché de TanStack Query.
+- **2026-12-22 · Fase 6:** 6.1 a 6.5 hechas en `feat/organizacion`. `npm run check` en verde con 789 pruebas, revisión de seguridad sin
+  hallazgos y revisión en Chromium con API simulada a 375, 768, 1024 y 1440 px. Falta el Control: los tres roles contra la API real.
+  - Antes del Control hay que desplegar el backend: `GET /v1/org` sigue en 404 en producción y Ajustes depende de él.
+  - Quitar a una persona no revoca las API keys que creó: la pantalla lo avisa. Decidir si el backend debe revocarlas.
+  - Falta en la API: listar o anular invitaciones, saber cuántas respuestas coinciden antes de borrarlas y el nombre de quien creó cada clave.
+  - Olvido: el teléfono exige 8 dígitos o más. Si no llega la respuesta, se avisa de que no se sabe si se completó.
+  - Con la clave a la vista no se puede salir sin pulsar «Ya la guardé». El link de invitación sí se cierra con Escape.
+  - Para la 7.5: reutilizar `src/components/api-keys/` con `sessionScope="platform"`. También son compartidos `LeaveGuard` y `useWide`.
+  - Sin probar: la guía de `/mcp` con un cliente real, lector de pantalla y zoom al 200 % (8.2).

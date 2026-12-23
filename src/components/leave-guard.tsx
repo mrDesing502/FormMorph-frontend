@@ -1,9 +1,9 @@
-import { useEffect } from "react";
-import { useBlocker } from "react-router";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
-import { sessions } from "@/lib/session";
-import { registerUnsaved } from "@/lib/unsaved-changes";
+import { useEffect } from 'react';
+import { useBlocker } from 'react-router';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog';
+import { sessions } from '@/lib/session';
+import { registerUnsaved } from '@/lib/unsaved-changes';
 
 /** Pide confirmación antes de salir con cambios sin guardar. */
 export function LeaveGuard({ when }: { when: boolean }) {
@@ -11,7 +11,7 @@ export function LeaveGuard({ when }: { when: boolean }) {
     ({ currentLocation, nextLocation }) =>
       when &&
       // Sin sesión no hay nada que se pueda guardar: no se retiene a nadie.
-      sessions.get("org").status !== "none" &&
+      sessions.get('org').status !== 'none' &&
       currentLocation.pathname !== nextLocation.pathname,
   );
 
@@ -19,18 +19,15 @@ export function LeaveGuard({ when }: { when: boolean }) {
     if (!when) return;
     const unregister = registerUnsaved(() => true);
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
+    window.addEventListener('beforeunload', warn);
     return () => {
       unregister();
-      window.removeEventListener("beforeunload", warn);
+      window.removeEventListener('beforeunload', warn);
     };
   }, [when]);
 
   return (
-    <Dialog
-      open={blocker.state === "blocked"}
-      onOpenChange={(open) => !open && blocker.reset?.()}
-    >
+    <Dialog open={blocker.state === 'blocked'} onOpenChange={(open) => !open && blocker.reset?.()}>
       <DialogContent
         title="Tienes cambios sin guardar"
         description="Si sales ahora, se pierde lo que escribiste en los ajustes."

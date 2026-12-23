@@ -29,7 +29,7 @@ export const ORG_NAV: NavItem[] = [
   { to: '/app/segmentos', label: 'Segmentos', Icon: Filter, capability: 'segments.read' },
   { to: '/app/miembros', label: 'Miembros', Icon: Users, capability: 'members.read', secondary: true },
   { to: '/app/api-keys', label: 'API keys', Icon: KeyRound, capability: 'apikeys.manage', secondary: true },
-  { to: '/app/ajustes', label: 'Ajustes', Icon: Settings, capability: 'org.settings', secondary: true },
+  { to: '/app/ajustes', label: 'Ajustes', Icon: Settings, capability: 'org.read', secondary: true },
 ];
 
 export const PLATFORM_NAV: NavItem[] = [

@@ -2,7 +2,7 @@ import { Copy, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { TextField } from '@/components/ui/text-field';
-import { useCopy } from './use-copy';
+import { useCopy } from '@/components/use-copy';
 
 export function LinkSection({ link }: { link: string }) {
   const { ref, copy } = useCopy<HTMLInputElement>();
