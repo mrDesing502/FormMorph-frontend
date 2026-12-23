@@ -1,0 +1,69 @@
+@import 'tailwindcss' source('../');
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import './tokens.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes reduced-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Movimiento reducido: sin desplazamientos, solo un fundido de 100 ms. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-property: opacity !important;
+    transition-duration: 100ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  [class*='animate-'] {
+    animation: reduced-fade 100ms linear both !important;
+  }
+}
+
+/* Rayas sobre una barra: distinguen series cuyos tonos se confunden con daltonismo. */
+@utility texture-stripes {
+  background-image: repeating-linear-gradient(135deg, transparent 0 4px, var(--card) 4px 7px);
+}

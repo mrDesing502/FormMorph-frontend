@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Solo en PRs: en push a dev/main cada commit debe tener su ejecución completa.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: secretos
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Ningún .env versionado (salvo .env.example)
+        run: |
+          found=$(git ls-files | grep -E '(^|/)\.env' | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$found" ]; then
+            echo "::error::Archivos .env versionados: $found"
+            exit 1
+          fi
+
+      - name: Buscar claves y tokens (gitleaks)
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo --redact --no-banner
+
+  checks:
+    name: typecheck · lint · test · build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npx vitest run --reporter=dot
+      - run: npm run build
+
+      - name: Auditoría de dependencias (altas y críticas)
+        run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Fuera de node_modules, para que `npm ci` no borre el binario cacheado.
+      MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.mongodb-binaries
+    defaults:
+      run:
+        working-directory: FormMorph-frontend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: FormMorph-frontend
+          persist-credentials: false
+
+      # Repo público: no hace falta ningún token aparte.
+      - uses: actions/checkout@v7
+        with:
+          repository: mrDesing502/FormMorph-backend
+          # Cada rama se prueba contra la misma del backend: `main` con `main`, el resto con `dev`.
+          ref: ${{ (github.base_ref || github.ref_name) == 'main' && 'main' || 'dev' }}
+          path: FormMorph-backend
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            FormMorph-frontend/package-lock.json
+            FormMorph-backend/package-lock.json
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            .mongodb-binaries
+            ~/.cache/ms-playwright
+          key: e2e-${{ runner.os }}-${{ hashFiles('FormMorph-frontend/package-lock.json', 'FormMorph-backend/package-lock.json') }}
+
+      - run: npm ci
+      - run: npm ci
+        working-directory: FormMorph-backend
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: informe-e2e
+          path: |
+            FormMorph-frontend/playwright-report/
+            FormMorph-frontend/test-results/
+          retention-days: 7
