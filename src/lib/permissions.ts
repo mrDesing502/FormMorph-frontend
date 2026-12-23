@@ -23,7 +23,8 @@ export const CAPABILITIES = {
   'members.read': ALL,
   'members.manage': OWNER,
   'apikeys.manage': OWNER, // también listarlas
-  'org.settings': OWNER,
+  'org.read': ALL, // nombre, límites y retención
+  'org.settings': OWNER, // cambiarlos
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Capability = keyof typeof CAPABILITIES;

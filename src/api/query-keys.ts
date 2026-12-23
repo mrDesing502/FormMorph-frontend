@@ -35,3 +35,18 @@ export const responseKeys = {
   list: (formId: string, filters: object = {}) => ['responses', 'list', formId, filters] as const,
   detail: (id: string) => ['responses', 'detail', id] as const,
 };
+
+export const memberKeys = {
+  all: ['members'] as const,
+  list: () => ['members', 'list'] as const,
+};
+
+export const orgKeys = {
+  all: ['org'] as const,
+  detail: () => ['org', 'detail'] as const,
+};
+
+export const apiKeyKeys = {
+  all: ['api-keys'] as const,
+  list: () => ['api-keys', 'list'] as const,
+};

@@ -105,7 +105,7 @@ describe('menú por rol', () => {
     await heading('Inicio');
     expect(mainLinks()).toContain('/app/miembros');
     expect(mainLinks()).not.toContain('/app/api-keys');
-    expect(mainLinks()).not.toContain('/app/ajustes');
+    expect(mainLinks()).toContain('/app/ajustes');
   });
 
   it.each([
@@ -123,7 +123,7 @@ describe('menú por rol', () => {
     );
   });
 
-  it.each(['/app/api-keys', '/app/formularios/f1/editar', '/app/ajustes'])(
+  it.each(['/app/api-keys', '/app/formularios/f1/editar'])(
     'viewer en %s ve «No tienes permiso»',
     async (path) => {
       signIn('viewer');

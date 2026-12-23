@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { TextareaField } from '@/components/ui/text-field';
 import { whatsappMessage, whatsappUrl } from './share-utils';
-import { useCopy } from './use-copy';
+import { useCopy } from '@/components/use-copy';
 
 export function WhatsappSection({ link, title }: { link: string; title: string }) {
   const [text, setText] = useState(() => whatsappMessage(title, link));

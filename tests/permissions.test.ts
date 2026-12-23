@@ -21,6 +21,7 @@ describe('permisos por rol', () => {
       'analytics.read',
       'forms.read',
       'members.read',
+      'org.read',
       'responses.read',
       'segments.read',
       'templates.read',

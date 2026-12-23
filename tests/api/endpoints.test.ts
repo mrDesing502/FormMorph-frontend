@@ -19,10 +19,6 @@ describe('registro de endpoints', () => {
 
 // Cada fase quita sus nombres al usarlos (siempre como `endpoints.<nombre>`). La lista solo encoge.
 const NOT_USED_YET: Record<string, EndpointName[]> = {
-  F6: [
-    'listMembers', 'inviteMember', 'removeMember', 'getOrg', 'updateOrgSettings', 'eraseResponses',
-    'listApiKeys', 'createApiKey', 'revokeApiKey',
-  ],
   F7: [
     'platformStats', 'listOrgs', 'approveOrg', 'rejectOrg', 'suspendOrg', 'reactivateOrg',
     'updateOrgLimits', 'createOwnerInvite', 'listPlatformTemplates', 'createTemplate',

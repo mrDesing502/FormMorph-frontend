@@ -13,18 +13,8 @@ const Loading = () => (
   </p>
 );
 
-function page(path: string, title: string, capability?: Capability): RouteObject {
-  return {
-    path,
-    handle: { title },
-    element: capability ? (
-      <RequireCapability capability={capability}>
-        <PlaceholderPage />
-      </RequireCapability>
-    ) : (
-      <PlaceholderPage />
-    ),
-  };
+function page(path: string, title: string): RouteObject {
+  return { path, handle: { title }, element: <PlaceholderPage /> };
 }
 
 /** Pantalla que se descarga al entrar, con la misma guarda que las demás. */
@@ -197,9 +187,24 @@ export const routes: RouteObject[] = [
             () => import('@/features/segments/segments-page'),
             'segments.read',
           ),
-          page('miembros', 'Miembros', 'members.read'),
-          page('api-keys', 'API keys', 'apikeys.manage'),
-          page('ajustes', 'Ajustes', 'org.settings'),
+          lazyPage(
+            'miembros',
+            'Miembros',
+            () => import('@/features/org/members/members-page'),
+            'members.read',
+          ),
+          lazyPage(
+            'api-keys',
+            'API keys',
+            () => import('@/features/org/api-keys/api-keys-page'),
+            'apikeys.manage',
+          ),
+          lazyPage(
+            'ajustes',
+            'Ajustes',
+            () => import('@/features/org/settings/settings-page'),
+            'org.read',
+          ),
         ]),
       },
       {

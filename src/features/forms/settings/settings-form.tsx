@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useUpdateForm, type FormDetail } from "@/features/forms/api";
 import { invalidFields, submitErrorMessage } from "@/lib/form-errors";
 import { ArchiveSection } from "./archive-section";
-import { LeaveGuard } from "./leave-guard";
+import { LeaveGuard } from '@/components/leave-guard';
 import {
   ConsentField,
   fieldId,

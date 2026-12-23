@@ -12,7 +12,7 @@ import type { FieldDef } from "@/lib/form-schema";
 import type { FormResponse } from "../api";
 import { DuplicateBadge } from "../duplicate-badge";
 import { summarize } from "../format";
-import { useWide } from "../use-wide";
+import { useWide } from '@/components/use-wide';
 
 function ResponseLink({ response }: { response: FormResponse }) {
   const { search } = useLocation();
