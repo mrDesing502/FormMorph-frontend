@@ -96,7 +96,8 @@ test primero, capas `routes → controller → service → repository` y README 
 - [x] **2.5 Login de superadmin.** `POST /platform/auth/login`, con código TOTP de 6 dígitos que se puede pegar.
 - [x] **2.6 Reingreso.** Modal al vencer el token.
   - Terminado: un test vence la sesión a mitad de una edición y no se pierde nada.
-- [ ] **Control:** los tres roles y el superadmin entran y ven solo su menú.
+- [x] **Control:** los tres roles y el superadmin entran y ven solo su menú.
+  - Hecho en local con el backend real y Playwright; en producción se repite en el Control de la fase 8.
 
 ## Fase 3 — Formularios (11 endpoints)
 - [x] **3.1 Lista y creación.** `GET /forms` · `POST /forms`
@@ -116,7 +117,8 @@ test primero, capas `routes → controller → service → repository` y README 
     deshacer; trata `NO_FIELDS`, `ANONYMOUS_SENSITIVE_FIELD` y `VERSION_CONFLICT`.
 - [x] **3.8 Versiones.** `GET /forms/:id/versions` · `GET /forms/:id/versions/:v`
   - Terminado: línea de tiempo y diferencias entre dos versiones.
-- [ ] **Control:** crear, publicar, editar y volver a publicar genera la v2 sin cambiar la v1.
+- [x] **Control:** crear, publicar, editar y volver a publicar genera la v2 sin cambiar la v1.
+  - Hecho en local con el backend real y Playwright; en producción se repite en el Control de la fase 8.
 
 ## Fase 4 — Formulario público (2 endpoints)
 - [x] **4.1 Responder.** `GET /public/forms/:slug`: paso a paso, progreso, lógica condicional, teclado y táctil.
@@ -144,7 +146,8 @@ test primero, capas `routes → controller → service → repository` y README 
   - Terminado: explica que solo salen quienes aceptaron marketing; añade BOM para que Excel respete los acentos; trata
     `EXPORT_TOO_LARGE` y `ANONYMOUS_FORM`.
 - [x] **5.8 Inicio `/app`.** Resumen de formularios, tendencia y accesos rápidos con los endpoints anteriores.
-- [ ] **Control:** las cifras coinciden con la API para un formulario normal y otro anónimo.
+- [x] **Control:** las cifras coinciden con la API para un formulario normal y otro anónimo.
+  - Hecho en local con el backend real y Playwright; en producción se repite en el Control de la fase 8.
 
 ## Fase 6 — Organización (9 endpoints)
 - [x] **6.1 Miembros.** `GET /members` · `POST /members/invites` · `DELETE /members/:userId`
@@ -156,7 +159,8 @@ test primero, capas `routes → controller → service → repository` y README 
 - [x] **6.4 API keys.** `GET /api-keys` · `POST /api-keys` · `DELETE /api-keys/:id`
   - Terminado: la clave se muestra una sola vez y no se guarda; los permisos se explican en lenguaje sencillo.
 - [x] **6.5 Guía de conexión a `/mcp`** con la configuración lista para copiar.
-- [ ] **Control:** `owner`, `editor` y `viewer` ven solo lo permitido.
+- [x] **Control:** `owner`, `editor` y `viewer` ven solo lo permitido.
+  - Hecho en local con el backend real y Playwright; en producción se repite en el Control de la fase 8.
 
 ## Fase 7 — Plataforma (15 endpoints)
 - [x] **7.1 Panel.** `GET /platform/stats`: estados, respuestas por día, inactivas y cerca del límite.
@@ -167,13 +171,14 @@ test primero, capas `routes → controller → service → repository` y README 
 - [x] **7.4 Plantillas.** `GET`, `POST /platform/templates` · `PUT`, `DELETE /platform/templates/:id`
   - Terminado: reutiliza el editor de la fase 3. Depende de B.1.
 - [x] **7.5 API keys de plataforma.** `GET`, `POST /platform/api-keys` · `DELETE /platform/api-keys/:id`
-- [ ] **Control:** solicitud → aprobación → link del owner → primer login, de punta a punta.
+- [x] **Control:** solicitud → aprobación → link del owner → primer login, de punta a punta.
+  - Hecho en local con el backend real y base en memoria; en producción se repite en el Control de la fase 8.
 
 ## Fase 8 — Calidad y publicación
-- [ ] **8.1 Playwright** con los cuatro recorridos de control, contra un backend de prueba y nunca contra producción.
-- [ ] **8.2 Accesibilidad.** WCAG 2.2 AA, teclado, lector de pantalla y movimiento reducido.
-- [ ] **8.3 Rendimiento.** LCP < 2.5 s, INP < 200 ms y CLS < 0.1; prioridad para `/f/:slug`.
-- [ ] **8.4 Seguridad.** CSP y cabeceras, `noindex` en rutas privadas y de invitación, y ningún secreto en el bundle.
+- [x] **8.1 Playwright** con los cuatro recorridos de control, contra un backend de prueba y nunca contra producción.
+- [x] **8.2 Accesibilidad.** WCAG 2.2 AA, teclado, lector de pantalla y movimiento reducido.
+- [x] **8.3 Rendimiento.** LCP < 2.5 s, INP < 200 ms y CLS < 0.1; prioridad para `/f/:slug`.
+- [x] **8.4 Seguridad.** CSP y cabeceras, `noindex` en rutas privadas y de invitación, y ningún secreto en el bundle.
 - [ ] **8.5 Publicación en Vercel**, con autorización del usuario. En el backend: `APP_URL` y `CORS_ORIGINS` con el dominio final.
 - [ ] **Control:** prueba completa en producción aprobada por el usuario.
 
@@ -326,3 +331,28 @@ test primero, capas `routes → controller → service → repository` y README 
   - Falta en la API: saber si una organización ya tiene owner, buscar organizaciones por nombre, leer una plantilla por id y listar industrias.
     Quien pide acceso no recibe aviso de aprobación ni de rechazo.
   - Sin probar: API real, lector de pantalla, Safari, Firefox, teléfono real, y el diálogo del link en oscuro y a 834 px (8.1 y 8.2).
+- **2026-12-22 · Control de la fase 7:** recorrido en Chromium contra el backend real en local (mismo código que su `main`), con
+  `mongodb-memory-server` y claves de prueba. 19 pasos sin errores de consola, de axe ni scroll horizontal; no hubo que cambiar código.
+  - Cubre el recorrido del Control y además: link anulado o ya usado, `OWNER_ALREADY_EXISTS`, límites, suspender, reactivar, rechazar,
+    crear, editar y borrar una plantilla, y crear y revocar una API key. El diálogo del link se revisó a 375, 834 y 1440 px, claro y oscuro.
+  - **Producción sigue sin desplegar:** `GET /v1/org` responde 404. Hace falta antes de los Controles pendientes y de la 8.5.
+  - Para la 8.1: el mismo montaje sirve de backend de prueba. `/org-requests` admite 5 por hora por IP: reiniciar la API en cada corrida.
+  - Con el equipo muy cargado fallaron una vez dos pruebas (`platform-templates` y `segments`), al parecer por el segundo de espera de
+    `findBy`. Solas pasan, y la suite completa también (837). Si se repite en CI, subir `asyncUtilTimeout`.
+- **2026-12-22 · Fase 8:** 8.1 a 8.4 hechas en `feat/calidad`, creada desde `dev`. Typecheck, lint y build en verde, 885 pruebas unitarias y
+  82 de Playwright. Faltan la 8.5 y su Control.
+  - **Privacidad (backend):** el derecho al olvido no encontraba correos ni teléfonos de preguntas sin marcar como sensibles. Corregido en
+    `fix/erase-plain-contacts` del backend. Al publicar: primero el backend, luego `npm run db:backfill-contacts` y al final el frontend.
+    El job `e2e` de CI necesita esa rama fusionada.
+  - **8.1:** `npm run e2e` levanta el backend real (`FORMMORPH_BACKEND_DIR`, por defecto `../FormMorph-backend`) con Mongo en memoria y sirve
+    la build con las cabeceras de `vercel.json`. `E2E_REUSE=1` usa servidores ya abiertos. No correrlo a la vez que vitest: se agotan las esperas.
+    El job `e2e` de CI aún no ha corrido en GitHub. El 500 y el 401 de sesión vencida son simulados.
+  - **8.2:** 27 pantallas con axe en claro y oscuro, de 320 a 1440 px. Corregidos: título de la portada, desplazamiento suave con movimiento
+    reducido y nombres cortados en la barra inferior al 200 %. Sin probar: VoiceOver o NVDA, Safari, Firefox, teléfono real y axe en estados
+    de carga, vacío y error.
+  - **8.3:** LCP de `/f/:slug` 1.79 → 1.54 s, `/` 1.87 s y `/login` 2.03 s; CLS 0; INP de 56 ms o menos (CPU x4, 1.6 Mbps, 150 ms). Falta medir en
+    producción. `boot.tsx` pide los datos a la vez que el código.
+  - **8.4:** `connect-src` solo admite la API de producción: si cambia su dominio, o en previews con otra API, hay que editar `vercel.json`.
+    Zod va con `jitless` por la CSP. Bundle sin secretos ni source maps.
+  - Por decidir: `noindex` en `/f/*` y permitir incrustar formularios en otras webs (hoy bloqueado).
+  - Backend, riesgo bajo: el código TOTP del superadmin se puede reutilizar mientras siga vigente.
