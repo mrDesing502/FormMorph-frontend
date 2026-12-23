@@ -33,9 +33,14 @@ export function QuestionList({
   readOnly: boolean;
   actions: CardActions;
 }) {
+  // dnd-kit desplaza la página desde JavaScript: el CSS de movimiento reducido no lo alcanza.
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      scrollBehavior: reduced ? 'auto' : 'smooth',
+    }),
   );
   const uids = state.fields.map((field) => state.uids.get(field.fieldKey) ?? field.fieldKey);
   const total = uids.length;

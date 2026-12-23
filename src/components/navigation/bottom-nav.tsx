@@ -23,17 +23,18 @@ export function BottomNav({ items }: { items: NavItem[] }) {
       aria-label="Principal"
       className="elevation-raised fixed inset-x-0 bottom-0 z-40 border-t px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden"
     >
-      <ul className="mx-auto flex max-w-xl gap-1">
+      {/* Con texto grande, los destinos pasan a otra fila en vez de cortarse. */}
+      <ul className="mx-auto flex max-w-xl flex-wrap gap-1">
         {primary.map(({ to, label, Icon, end }) => (
-          <li key={to} className="min-w-0 flex-auto">
+          <li key={to} className="max-w-full flex-auto">
             <NavLink to={to} end={end ?? false} className={ITEM_CLASS}>
               <Icon aria-hidden="true" className="size-5" />
-              <span className="max-w-full truncate">{label}</span>
+              <span className="max-w-full wrap-anywhere">{label}</span>
             </NavLink>
           </li>
         ))}
         {rest.length > 0 && (
-          <li className="min-w-0 flex-auto">
+          <li className="max-w-full flex-auto">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
                 <button type="button" aria-current={inRest || undefined} className={cn(ITEM_CLASS)}>
