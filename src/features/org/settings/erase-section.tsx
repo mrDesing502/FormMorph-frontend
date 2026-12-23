@@ -63,7 +63,7 @@ export function EraseSection() {
         Borra las respuestas de una persona cuando te lo pida.
       </p>
       <ul className="list-disc pl-5 text-sm text-muted-foreground">
-        <li>Busca solo en preguntas de tipo Correo o Teléfono, en todos los formularios.</li>
+        <li>Busca en todas las preguntas de tipo Correo o Teléfono, en todos los formularios.</li>
         <li>No busca en textos libres.</li>
         <li>No cambia los archivos que ya exportaste.</li>
       </ul>
