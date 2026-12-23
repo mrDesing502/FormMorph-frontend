@@ -21,7 +21,8 @@ const TYPE_OPTIONS = FIELD_TYPE_NAMES.map((type) => ({
 export interface PropertiesPanelProps extends ConditionProps {
   /** Identidad estable de la pregunta, aunque cambie su clave. */
   uid: string;
-  formId: string;
+  /** Dónde se quita el anonimato; sin él no hay enlace. */
+  settingsHref?: string | undefined;
   anonymous: boolean;
   field: FieldDef;
   fields: readonly FieldDef[];
@@ -56,7 +57,7 @@ function UndoNotice({ undo }: { undo: PanelUndo }) {
 }
 
 export function PropertiesPanel(props: PropertiesPanelProps) {
-  const { field, problems, readOnly, onChange, formId } = props;
+  const { field, problems, readOnly, onChange, settingsHref } = props;
   const error = problems.find((problem) => problem.path === 'label')?.message;
   // Si ya estaba marcada, se puede desmarcar.
   const blocked = props.anonymous && !field.sensitive;
@@ -116,9 +117,9 @@ export function PropertiesPanel(props: PropertiesPanelProps) {
           }
           onChange={(event) => onChange({ ...field, sensitive: event.target.checked })}
         />
-        {props.anonymous && !readOnly && (
+        {props.anonymous && !readOnly && settingsHref && (
           <Link
-            to={`/app/formularios/${encodeURIComponent(formId)}/ajustes`}
+            to={settingsHref}
             className="inline-flex min-h-11 items-center self-start rounded-control px-2 text-sm font-semibold underline underline-offset-4"
           >
             Cambiar en ajustes

@@ -4,25 +4,13 @@ import { apiRequest } from '@/api/client';
 import { endpoints } from '@/api/endpoints';
 import { cursorQueryOptions } from '@/api/query-client';
 import { formKeys, templateKeys } from '@/api/query-keys';
-import { fieldDefSchema, settingsSchema } from '@/lib/form-schema';
+import { templateSchema, type Template } from '@/api/templates';
 
-export { templateKeys };
-
-export const templateSchema = z.object({
-  id: z.string().min(1),
-  title: z.string(),
-  industry: z.string(),
-  description: z.string().optional(),
-  fields: z.array(fieldDefSchema),
-  settings: settingsSchema,
-  createdAt: z.string(),
-  updatedAt: z.string(),
-});
+export { templateKeys, templateSchema, type Template };
 
 // Del formulario creado solo hace falta saber cuál abrir.
 const clonedFormSchema = z.object({ id: z.string().min(1), title: z.string() });
 
-export type Template = z.infer<typeof templateSchema>;
 export type ClonedForm = z.infer<typeof clonedFormSchema>;
 
 export const templatesListOptions = (industry?: string) =>

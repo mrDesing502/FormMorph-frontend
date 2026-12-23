@@ -2,7 +2,6 @@ import { lazy, Suspense, type ComponentType } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 import type { Capability } from '@/lib/permissions';
 import { NotFound } from '@/routes/not-found';
-import { PlaceholderPage } from '@/routes/placeholder-page';
 import { RequireCapability } from '@/routes/require-capability';
 import { RootLayout } from '@/routes/root-layout';
 import { RouteError } from '@/routes/route-error';
@@ -12,10 +11,6 @@ const Loading = () => (
     Cargando…
   </p>
 );
-
-function page(path: string, title: string): RouteObject {
-  return { path, handle: { title }, element: <PlaceholderPage /> };
-}
 
 /** Pantalla que se descarga al entrar, con la misma guarda que las demás. */
 function lazyPage(
@@ -211,10 +206,36 @@ export const routes: RouteObject[] = [
         path: '/plataforma',
         lazy: () => import('@/routes/platform/layout'),
         children: guarded([
-          { index: true, handle: { title: 'Panel' }, element: <PlaceholderPage /> },
-          page('organizaciones', 'Organizaciones'),
-          page('plantillas', 'Plantillas'),
-          page('api-keys', 'API keys'),
+          {
+            index: true,
+            handle: { title: 'Panel' },
+            lazy: () => import('@/features/platform/overview/overview-page'),
+          },
+          {
+            path: 'organizaciones',
+            handle: { title: 'Organizaciones' },
+            lazy: () => import('@/features/platform/orgs/orgs-page'),
+          },
+          {
+            path: 'plantillas',
+            handle: { title: 'Plantillas' },
+            lazy: () => import('@/features/platform/templates/templates-page'),
+          },
+          {
+            path: 'plantillas/nueva',
+            handle: { title: 'Nueva plantilla' },
+            lazy: () => import('@/features/platform/templates/new-template-page'),
+          },
+          {
+            path: 'plantillas/:id',
+            handle: { title: 'Editar plantilla' },
+            lazy: () => import('@/features/platform/templates/edit-template-page'),
+          },
+          {
+            path: 'api-keys',
+            handle: { title: 'API keys' },
+            lazy: () => import('@/features/platform/api-keys/api-keys-page'),
+          },
         ]),
       },
       ...devRoutes(),

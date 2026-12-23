@@ -7,14 +7,16 @@ export const LIMIT_MESSAGE = `Llegaste a ${MAX_FIELDS} preguntas, el máximo por
 
 export function TypePicker({
   full,
+  limitMessage,
   onPick,
 }: {
   full: boolean;
+  limitMessage: string;
   onPick: (type: FieldType) => void;
 }) {
   return (
     <div className="flex flex-col gap-4">
-      {full && <p className="text-sm text-muted-foreground">{LIMIT_MESSAGE}</p>}
+      {full && <p className="text-sm text-muted-foreground">{limitMessage}</p>}
       {FIELD_GROUPS.map((group) => (
         <div key={group.family} className="flex flex-col gap-2">
           <h3 className="flex items-center gap-2 text-sm">
