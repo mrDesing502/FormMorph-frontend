@@ -365,3 +365,7 @@ test primero, capas `routes → controller → service → repository` y README 
   - **Antes del Control:** no hay superadmin en producción. Crearlo con `seed:superadmin` del backend y guardar el URI del autenticador.
   - Vercel: proyecto `formmorph`, framework Vite fijado en sus ajustes y `VITE_API_URL` solo en Production. Sin conexión con Git:
     fusionar no publica; se usa `vercel deploy --prod` desde una copia limpia de `main`.
+- **2026-12-23 · Demo:** a petición del usuario, el superadmin entra en producción sin código de 6 dígitos: `PLATFORM_TOTP=off` en el
+  backend y `VITE_PLATFORM_TOTP=off` en el frontend, ambas en `on` por defecto. **Antes de tener clientes reales:** volver a `on`,
+  publicar los dos repos y cambiar la contraseña de la demo.
+  - Producción tiene una «Organización Demo» con un formulario y 10 respuestas ficticias.

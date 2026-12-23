@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { ApiError } from '@/api/errors';
+import { env } from '@/config/env';
 import { ErrorSummary } from '@/components/error-summary';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ const schema = z.object({
   password: passwordSchema,
   totp: z.string().regex(/^\d{6}$/, 'Escribe los 6 dígitos del código.'),
 });
+const schemaWithoutCode = schema.extend({ totp: z.string() });
 const FIELDS = ['email', 'password', 'totp'] as const;
 const SERVER_FIELD_MESSAGES = {
   email: 'Revisa tu correo.',
@@ -25,6 +27,7 @@ const SERVER_FIELD_MESSAGES = {
 
 const INVALID_MESSAGE =
   'El correo, la contraseña o el código no son correctos. El código pudo haber vencido: escribe uno nuevo.';
+const INVALID_WITHOUT_CODE = 'El correo o la contraseña no son correctos.';
 
 /** Admite «123 456» o «123-456» al pegar. */
 const digits = (value: string) => value.replace(/\D/g, '').slice(0, 6);
@@ -37,6 +40,7 @@ export function PlatformLoginForm({
   onToken: (token: string) => string | undefined;
 }) {
   const id = useId();
+  const withCode = env.VITE_PLATFORM_TOTP === 'on';
   const [failure, setFailure] = useState<string>();
   const {
     register,
@@ -47,7 +51,7 @@ export function PlatformLoginForm({
     setFocus,
     formState: { errors, submitCount },
   } = useForm({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(withCode ? schema : schemaWithoutCode),
     defaultValues: { email: '', password: '', totp: '' },
     shouldFocusError: false,
   });
@@ -58,7 +62,8 @@ export function PlatformLoginForm({
   function send(values: z.infer<typeof schema>) {
     if (mutation.isPending) return;
     setFailure(undefined);
-    mutation.mutate(values, {
+    const { totp: code, ...credentials } = values;
+    mutation.mutate(withCode ? { ...credentials, totp: code } : credentials, {
       onSuccess: ({ token }) => {
         const message = onToken(token);
         if (message) setFailure(message);
@@ -66,6 +71,11 @@ export function PlatformLoginForm({
       },
       onError: (error) => {
         if (error instanceof ApiError && error.code === 'INVALID_CREDENTIALS') {
+          if (!withCode) {
+            setFocus('password');
+            setFailure(INVALID_WITHOUT_CODE);
+            return;
+          }
           // El código caduca: se pide uno nuevo. Lo demás se conserva.
           resetField('totp');
           setFocus('totp');
@@ -109,20 +119,22 @@ export function PlatformLoginForm({
         autoComplete="current-password"
         error={errors.password?.message}
       />
-      <TextField
-        {...totp}
-        onChange={(event) => {
-          event.target.value = digits(event.target.value);
-          void totp.onChange(event);
-        }}
-        id={`${id}-totp`}
-        label="Código de 6 dígitos"
-        help="Lo encuentras en tu app de autenticación."
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        className="tabular-nums"
-        error={errors.totp?.message}
-      />
+      {withCode && (
+        <TextField
+          {...totp}
+          onChange={(event) => {
+            event.target.value = digits(event.target.value);
+            void totp.onChange(event);
+          }}
+          id={`${id}-totp`}
+          label="Código de 6 dígitos"
+          help="Lo encuentras en tu app de autenticación."
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          className="tabular-nums"
+          error={errors.totp?.message}
+        />
+      )}
       <Button type="submit" size="lg" loading={mutation.isPending}>
         Entrar
       </Button>
